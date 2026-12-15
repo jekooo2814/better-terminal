@@ -37,3 +37,4 @@ Wired Pixel deriva de [Monocraft Nerd Fonts 4.2.1](https://github.com/IdreesInc/
 
 
 
+El instalador descarga el [fondo de cerezos de Wallpapers.com](https://wallpapers.com/images/hd/spring-anime-cherry-blossom-scene-uoll6gp3uasx3mqv.jpg) y comprueba su SHA-256. La ventana usa una opacidad del 80 % y la imagen del 30 %.
