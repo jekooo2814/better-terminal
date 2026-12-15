@@ -1,0 +1,3 @@
+  gs      Estado y rama          gd      Diferencias
+  gb      Ramas                  glog    Ultimos 15 commits
+  ruta    Directorio actual      ..      Subir un nivel (CMD)
