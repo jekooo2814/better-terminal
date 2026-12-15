@@ -7,11 +7,6 @@ function global:ayudaGit { Get-Content "$env:LOCALAPPDATA\LainTerminal\ayuda.txt
 function global:prompt {
     $ok = $?
     $previous = $global:LASTEXITCODE
-    if (!$global:LainShown) {
-        $global:LainShown = $true
-        & "$env:LOCALAPPDATA\LainTerminal\banner.ps1"
-
-    }
     $e=[char]27
     $branch=$null
     if ($PWD.Provider.Name -eq "FileSystem" -and (Get-Command git.exe -ErrorAction SilentlyContinue)) {
