@@ -61,7 +61,7 @@ $j|Add-Member NoteProperty showTabsInTitlebar $true -Force
 $j|Add-Member NoteProperty alwaysShowTabs $false -Force
 $j|Add-Member NoteProperty useBackgroundImageForWindow $true -Force
 $j|Add-Member NoteProperty tabWidthMode 'titleLength' -Force
-$style=@{name='Lain Glass';window=@{applicationTheme='dark';useMica=$false};tabRow=@{background='#00000000';unfocusedBackground='#00000000'};tab=@{background='#282330';unfocusedBackground='#282330';showCloseButton='hover'}}
+$style=@{name='Lain Glass';window=@{applicationTheme='dark';useMica=$false;frame='#88717F';unfocusedFrame='#88717F'};tabRow=@{background='#573E51BC';unfocusedBackground='#573E51BC'};tab=@{background='#7D6576';unfocusedBackground='#7D6576';showCloseButton='never'}}
 $j|Add-Member NoteProperty themes (@($j.themes|Where-Object {$_ -and $_.name -ne 'Lain Glass'})+@($style)) -Force
 $j|Add-Member NoteProperty theme 'Lain Glass' -Force
 foreach($p in $j.profiles.list){
