@@ -15,31 +15,17 @@ foreach($p in $j.profiles.list){
  elseif($p.commandline -match '(powershell|pwsh)\.exe$'){ $p.commandline+=' -NoLogo' }
  elseif(!$p.commandline -and $p.guid -eq '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}'){ $p|Add-Member NoteProperty commandline 'cmd.exe /k' -Force }
  elseif(!$p.commandline -and $p.guid -eq '{61c54bbd-c2c6-5271-96e7-009a87ff44bf}'){ $p|Add-Member NoteProperty commandline 'powershell.exe -NoLogo' -Force }
- foreach($pair in (@{font=@{face='Monocraft';size=12};background='#10101C';foreground='#E1E3FA';cursorColor='#72F7DA';padding='14, 10, 14, 10';cursorShape='filledBox'}).GetEnumerator()){
+ foreach($pair in (@{font=@{face='Wired Pixel';size=10};background='#10101C';foreground='#E1E3FA';cursorColor='#72F7DA';padding='14, 10, 14, 10';cursorShape='filledBox'}).GetEnumerator()){
  $p|Add-Member NoteProperty $pair.Key $pair.Value -Force
  }
  }
 }
 if(!$found){throw 'No se encontraron perfiles compatibles.'}
-Add-Type -AssemblyName System.Drawing
-if('Monocraft' -notin [Drawing.FontFamily]::Families.Name){
- $tmp=New-Item -ItemType Directory (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
- curl.exe -fsSL -H 'Accept: application/octet-stream' https://api.github.com/repos/IdreesInc/Monocraft/releases/assets/325197675 -o "$tmp\font.zip"
- if((Get-FileHash "$tmp\font.zip").Hash -ne '897faffbef8cc27fadd0d5aa51872ab5f908e22a89bb8fa5b191366025d503e0'){throw 'Descarga no verificada'}
- Expand-Archive "$tmp\font.zip" "$tmp\font"
- $f="$env:LOCALAPPDATA\Microsoft\Windows\Fonts\Monocraft.ttf"
- $fk='HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
- [IO.Directory]::CreateDirectory((Split-Path $f))|Out-Null
- if(!(Test-Path $fk)){New-Item $fk|Out-Null}
- if((Test-Path $f) -or (Get-Item $fk).GetValue('Monocraft (TrueType)')){throw 'Comprueba la fuente Monocraft existente.'}
- Copy-Item "$tmp\font\Monocraft-ttf\Monocraft.ttf" $f
- New-ItemProperty $fk 'Monocraft (TrueType)' -Value $f|Out-Null
- Add-Type 'using System.Runtime.InteropServices;public class LainFont{[DllImport("gdi32.dll",CharSet=CharSet.Unicode)]public static extern int AddFontResource(string path);}'
- [LainFont]::AddFontResource($f)|Out-Null
-}
+$j|Add-Member NoteProperty initialRows 38 -Force
+$j|Add-Member NoteProperty initialCols 105 -Force
 New-Item -ItemType Directory "$d\backup"|Out-Null
 Copy-Item $wt "$d\backup\settings.json"
-Copy-Item "$PSScriptRoot\lain.txt","$PSScriptRoot\ayuda.txt","$PSScriptRoot\shell.ps1","$PSScriptRoot\inicio.cmd" $d
+& "$PSScriptRoot\componentes.ps1" $d
 $docs=[Environment]::GetFolderPath('MyDocuments')
 foreach($dir in 'WindowsPowerShell','PowerShell'){
  $path="$docs\$dir\Microsoft.PowerShell_profile.ps1"
@@ -58,4 +44,5 @@ if(!(Test-Path $k)){New-Item $k|Out-Null}
 New-ItemProperty $k AutoRun -Value ('"'+$d+'\inicio.cmd"') -Force|Out-Null
 [IO.File]::WriteAllText($wt,($j|ConvertTo-Json -Depth 50))
 Write-Host 'Listo. Cierra y abre Windows Terminal.'
+
 
