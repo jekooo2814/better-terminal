@@ -1,0 +1,24 @@
+param([string]$Source,[string]$Target)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+$src=[Windows.Media.Imaging.BitmapFrame]::Create([uri]$Source)
+$w=$src.PixelWidth
+$h=$src.PixelHeight
+$size=[Windows.Size]::new($w,$h)
+$view=[Windows.Controls.Image]::new()
+$view.Source=$src
+$view.Stretch='Fill'
+$effect=[Windows.Media.Effects.BlurEffect]::new()
+$effect.Radius=18
+$effect.KernelType='Gaussian'
+$effect.RenderingBias='Quality'
+$view.Effect=$effect
+$view.Measure($size)
+$view.Arrange([Windows.Rect]::new(-24,-24,($w+48),($h+48)))
+$view.UpdateLayout()
+$out=[Windows.Media.Imaging.RenderTargetBitmap]::new($w,$h,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+$out.Render($view)
+$png=[Windows.Media.Imaging.PngBitmapEncoder]::new()
+$png.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($out))
+$stream=[IO.File]::Create($Target)
+try{$png.Save($stream)}finally{$stream.Dispose()}

@@ -45,17 +45,21 @@ New-ItemProperty $k AutoRun -Value ('"'+$d+'\inicio.cmd"') -Force|Out-Null
 $wall=Join-Path $d 'grove.png'
 curl.exe -fsSL --max-time 25 'https://plaicraft.ai/bg_cherry_grove_frame.png' -o $wall
 if($LASTEXITCODE -eq 0 -and (Get-FileHash $wall).Hash -eq '508CC94A9B76FBE658A50C807D5311BE84C170227FADF86862E826F7A4255926'){
- $target=Join-Path (Split-Path $wt) "Minecraft-Cherry-Grove.png"; Copy-Item $wall $target; $wall=$target
+ $target=Join-Path (Split-Path $wt) "Minecraft-Cherry-Grove.png"; Copy-Item $wall $target; $wall=Join-Path (Split-Path $wt) "Minecraft-Cherry-Grove-Blur.png"
+ & "$PSScriptRoot\fondo.ps1" $target $wall
  foreach($p in @($j.profiles.defaults)+@($j.profiles.list|Where-Object {$_.font.face -eq 'Monocraft, Wired Pixel'})){
    $p|Add-Member NoteProperty backgroundImage $wall -Force
-   $p|Add-Member NoteProperty backgroundImageOpacity 0.46 -Force
+   $p|Add-Member NoteProperty backgroundImageOpacity 0.36 -Force
    $p|Add-Member NoteProperty backgroundImageStretchMode 'uniformToFill' -Force
    $p|Add-Member NoteProperty backgroundImageAlignment 'center' -Force
-   $p|Add-Member NoteProperty opacity 80 -Force
+   $p|Add-Member NoteProperty opacity 65 -Force
    $p|Add-Member NoteProperty useAcrylic $false -Force
  }
 }else{Write-Warning 'Fondo no disponible o modificado. Se conserva el fondo oscuro.'}
-$j|Add-Member NoteProperty launchMode 'focus' -Force
+$j|Add-Member NoteProperty launchMode 'default' -Force
+$j|Add-Member NoteProperty showTabsInTitlebar $false -Force
+$j|Add-Member NoteProperty alwaysShowTabs $false -Force
+$j|Add-Member NoteProperty showTerminalTitleInTitlebar $false -Force
 $j|Add-Member NoteProperty useBackgroundImageForWindow $false -Force
 if(!($j.keybindings|Where-Object {$_.keys -eq 'ctrl+alt+f'})){
  $j|Add-Member NoteProperty actions (@($j.actions|Where-Object {$_})+@(@{id='User.LainFocus';command='toggleFocusMode'})) -Force
