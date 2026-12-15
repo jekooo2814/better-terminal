@@ -15,7 +15,7 @@ $reset="$e[0m"
 foreach($shell in 'CMD','PowerShell'){
  $info=@{}
  $name="$env:USERNAME@$env:COMPUTERNAME"
- $info[1]=$mint+$name
+ $info[1]="$e[38;2;232;206;255m"+$name
  $info[2]=$dim+('-'*$name.Length)
  $i=4
  foreach($item in ([ordered]@{Sistema="Windows $ver $($os.DisplayVersion)";Build=$os.CurrentBuild;Shell=$shell;Git=$git;Fuente='Monocraft';CPU=$cpu;Hilos=[Environment]::ProcessorCount;RAM=$ram}).GetEnumerator()){

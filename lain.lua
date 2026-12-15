@@ -1,7 +1,7 @@
 local filter=clink.promptfilter(1)
 local e=string.char(27).."["
 local arrow=""
-local pink,yellow,blue,ink="224;103;120","255;238;144","66;161;245","28;34;50"
+local pink,yellow,blue,ink="207;170;255","255;238;144","106;54;166","28;34;50"
 local function fg(s) return e.."38;2;"..s.."m" end
 local function bg(s) return e.."48;2;"..s.."m" end
 function filter:filter(prompt)
@@ -13,7 +13,7 @@ function filter:filter(prompt)
         out=out..fg(pink)..bg(yellow)..arrow..fg(ink).."  "..branch.." "
         last=yellow
     end
-    return out..fg(last)..bg(blue)..arrow..fg(ink)..(failed and " $! " or " $ ")..e.."0m"..fg(blue)..arrow..e.."0m\n"..e.."36m● "..e.."92m>"..e.."0m ",false
+    return out..fg(last)..bg(blue)..arrow..fg("255;249;255")..(failed and " $! " or " $ ")..e.."0m"..fg(blue)..arrow..e.."0m\n"..e.."36m● "..e.."92m>"..e.."0m ",false
 end
 
 local first=true
