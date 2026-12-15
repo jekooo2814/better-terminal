@@ -26,7 +26,7 @@ Si ya has iniciado sesión, omite el primer comando. Cierra y abre Windows Termi
 | ruta | Directorio actual |
 | ayudaGit | Recordatorio de atajos |
 
-Ambas consolas muestran la rama en repositorios Git. El segmento azul cambia a $! si falla el comando. Al abrir cada sesión se alternan los dos retratos y se actualizan RAM, CPU, disco y tiempo encendido. Los atajos admiten argumentos de Git.
+Ambas consolas muestran la rama en repositorios Git. El segmento azul cambia a $! si falla el comando. Los retratos se alternan en sesiones de al menos 55 columnas. Ocupan 54 columnas y 20 filas. CMD los muestra directamente desde Clink. Los atajos admiten argumentos de Git.
 
 ## Volver atrás
 
@@ -34,3 +34,4 @@ En %LOCALAPPDATA%\LainTerminal\backup se guardan settings.json y los perfiles qu
 
 ## Fuente
 Wired Pixel deriva de [Monocraft Nerd Fonts 4.2.1](https://github.com/IdreesInc/Monocraft/releases/tag/v4.2.1). Incluye los separadores Powerline y un juego de caracteres braille añadido para los retratos. Licencia SIL OFL 1.1 en OFL.txt.
+

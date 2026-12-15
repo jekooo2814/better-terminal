@@ -9,7 +9,6 @@ Expand-Archive $zip "$d\clink" -Force
 New-Item -ItemType Directory "$d\scripts","$d\profile" -Force|Out-Null
 Copy-Item "$PSScriptRoot\lain.lua" "$d\scripts"
 'cmd.get_errorlevel = True','clink.autoupdate = off'|Set-Content "$d\profile\clink_settings" -Encoding ASCII
-Add-Type -Path "$PSScriptRoot\stats.cs" -OutputAssembly "$d\stats.dll"
 $f="$env:LOCALAPPDATA\Microsoft\Windows\Fonts\WiredPixel.ttf"
 $fk='HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
 [IO.Directory]::CreateDirectory((Split-Path $f))|Out-Null
@@ -19,3 +18,4 @@ New-ItemProperty $fk 'Wired Pixel (TrueType)' -Value $f -Force|Out-Null
 Add-Type 'using System.Runtime.InteropServices;public class LainFont{[DllImport("gdi32.dll",CharSet=CharSet.Unicode)]public static extern int AddFontResource(string path);}'
 [LainFont]::AddFontResource($f)|Out-Null
 Copy-Item "$PSScriptRoot\portrait*.txt","$PSScriptRoot\banner.ps1","$PSScriptRoot\ayuda.txt","$PSScriptRoot\shell.ps1","$PSScriptRoot\inicio.cmd" $d
+Copy-Item "$PSScriptRoot\view*.ans","$PSScriptRoot\macros.txt" $d
