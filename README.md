@@ -13,7 +13,7 @@ cd lain-terminal
 .\instalar.ps1
 ```
 
-Si ya has iniciado sesión, omite el primer comando. Cierra y abre Windows Terminal. Si la fuente tarda en aparecer, cierra la sesión de Windows y vuelve a entrar. El instalador descarga [Monocraft](https://github.com/IdreesInc/Monocraft/releases/tag/v4.2.1) si falta y verifica su SHA-256. Requiere que PowerShell permita ejecutar perfiles locales y que settings.json sea JSON válido sin comentarios.
+Si ya has iniciado sesión, omite el primer comando. Cierra y abre Windows Terminal. Si la fuente tarda en aparecer, cierra la sesión de Windows y vuelve a entrar. Ejecuta el instalador con Windows PowerShell 5.1 en Windows x64. Descarga Clink para CMD y comprueba su SHA-256. La ventana inicial de Windows Terminal queda en 105 columnas y 38 filas. Requiere que PowerShell permita ejecutar perfiles locales y que settings.json sea JSON válido sin comentarios.
 
 ## Atajos
 
@@ -26,8 +26,11 @@ Si ya has iniciado sesión, omite el primer comando. Cierra y abre Windows Termi
 | ruta | Directorio actual |
 | ayudaGit | Recordatorio de atajos |
 
-PowerShell muestra la rama en el indicador. En CMD escribe gs. Los atajos admiten argumentos de Git.
+Ambas consolas muestran la rama en repositorios Git. El segmento azul cambia a $! si falla el comando. Al abrir cada sesión se alternan los dos retratos y se actualizan RAM, CPU, disco y tiempo encendido. Los atajos admiten argumentos de Git.
 
 ## Volver atrás
 
 En %LOCALAPPDATA%\LainTerminal\backup se guardan settings.json y los perfiles que ya existían. Para conservar ediciones posteriores compara las copias antes de restaurar. Quita la línea que carga LainTerminal\shell.ps1 de cada perfil de PowerShell y elimina el valor AutoRun de HKCU\Software\Microsoft\Command Processor solo si apunta a LainTerminal\inicio.cmd. Restaura settings.json en la carpeta de configuración de Windows Terminal. La fuente puede conservarse.
+
+## Fuente
+Wired Pixel deriva de [Monocraft Nerd Fonts 4.2.1](https://github.com/IdreesInc/Monocraft/releases/tag/v4.2.1). Incluye los separadores Powerline y un juego de caracteres braille añadido para los retratos. Licencia SIL OFL 1.1 en OFL.txt.
