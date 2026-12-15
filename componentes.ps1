@@ -19,3 +19,5 @@ Add-Type 'using System.Runtime.InteropServices;public class LainFont{[DllImport(
 [LainFont]::AddFontResource($f)|Out-Null
 Copy-Item "$PSScriptRoot\portrait*.txt","$PSScriptRoot\banner.ps1","$PSScriptRoot\ayuda.txt","$PSScriptRoot\shell.ps1","$PSScriptRoot\inicio.cmd" $d
 Copy-Item "$PSScriptRoot\view*.ans","$PSScriptRoot\macros.txt" $d
+Copy-Item "$PSScriptRoot\lain.txt","$PSScriptRoot\ficha.ps1" $d
+& "$PSScriptRoot\ficha.ps1" $d
