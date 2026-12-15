@@ -57,10 +57,19 @@ if($LASTEXITCODE -eq 0 -and (Get-FileHash $wall).Hash -eq '508CC94A9B76FBE658A50
  }
 }else{Write-Warning 'Fondo no disponible o modificado. Se conserva el fondo oscuro.'}
 $j|Add-Member NoteProperty launchMode 'default' -Force
-$j|Add-Member NoteProperty showTabsInTitlebar $false -Force
+$j|Add-Member NoteProperty showTabsInTitlebar $true -Force
 $j|Add-Member NoteProperty alwaysShowTabs $false -Force
-$j|Add-Member NoteProperty showTerminalTitleInTitlebar $false -Force
-$j|Add-Member NoteProperty useBackgroundImageForWindow $false -Force
+$j|Add-Member NoteProperty useBackgroundImageForWindow $true -Force
+$j|Add-Member NoteProperty tabWidthMode 'titleLength' -Force
+$style=@{name='Lain Glass';window=@{applicationTheme='dark';useMica=$false};tabRow=@{background='#00000000';unfocusedBackground='#00000000'};tab=@{background='#282330';unfocusedBackground='#282330';showCloseButton='hover'}}
+$j|Add-Member NoteProperty themes (@($j.themes|Where-Object {$_ -and $_.name -ne 'Lain Glass'})+@($style)) -Force
+$j|Add-Member NoteProperty theme 'Lain Glass' -Force
+foreach($p in $j.profiles.list){
+ if($p.font.face -ne 'Monocraft, Wired Pixel'){continue}
+ $label=if($p.commandline -match 'cmd\.exe'){'CMD'}elseif($p.elevate){'PS Admin'}else{'PS'}
+ $p|Add-Member NoteProperty tabTitle $label -Force
+ $p|Add-Member NoteProperty suppressApplicationTitle $true -Force
+}
 if(!($j.keybindings|Where-Object {$_.keys -eq 'ctrl+alt+f'})){
  $j|Add-Member NoteProperty actions (@($j.actions|Where-Object {$_})+@(@{id='User.LainFocus';command='toggleFocusMode'})) -Force
  $j|Add-Member NoteProperty keybindings (@($j.keybindings|Where-Object {$_})+@(@{id='User.LainFocus';keys='ctrl+alt+f'})) -Force

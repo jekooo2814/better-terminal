@@ -37,6 +37,7 @@ Wired Pixel deriva de [Monocraft Nerd Fonts 4.2.1](https://github.com/IdreesInc/
 
 
 
-El instalador descarga el [paisaje de Minecraft con cerezos de PLAICraft](https://plaicraft.ai/bg_cherry_grove_frame.png) y verifica su SHA-256. La ventana tiene una opacidad del 65 % y el fondo desenfocado del 36 %. Arrastra la barra de título para mover la ventana. Las pestañas aparecen al abrir la segunda. Ctrl + Alt + F alterna el modo de enfoque.
+El instalador descarga el [paisaje de Minecraft con cerezos de PLAICraft](https://plaicraft.ai/bg_cherry_grove_frame.png) y verifica su SHA-256. La ventana tiene una opacidad del 65 % y el fondo desenfocado del 36 %. Arrastra la zona libre de la fila transparente para mover la ventana. La pestaña activa muestra un título corto. Ctrl + Alt + F alterna el modo de enfoque.
+
 
 
