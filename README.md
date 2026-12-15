@@ -26,7 +26,7 @@ Si ya has iniciado sesión, omite el primer comando. Cierra y abre Windows Termi
 | ruta | Directorio actual |
 | ayudaGit | Recordatorio de atajos |
 
-Ambas consolas muestran la rama en repositorios Git. El segmento azul cambia a $! si falla el comando. El inicio muestra solo el indicador. Los retratos se conservan desactivados. Los atajos admiten argumentos de Git.
+Ambas consolas muestran la rama en repositorios Git. El segmento azul cambia a $! si falla el comando. La bienvenida muestra a Lain junto a una ficha local en ventanas de al menos 74 columnas y 23 filas. Para actualizar los datos tras cambiar de equipo o versión ejecuta .\ficha.ps1 desde PowerShell. Los datos se guardan fuera del repositorio. Los atajos admiten argumentos de Git.
 
 ## Volver atrás
 
@@ -34,5 +34,6 @@ En %LOCALAPPDATA%\LainTerminal\backup se guardan settings.json y los perfiles qu
 
 ## Fuente
 Wired Pixel deriva de [Monocraft Nerd Fonts 4.2.1](https://github.com/IdreesInc/Monocraft/releases/tag/v4.2.1). Incluye los separadores Powerline y un juego de caracteres braille añadido para los retratos. Licencia SIL OFL 1.1 en OFL.txt.
+
 
 

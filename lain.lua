@@ -15,3 +15,16 @@ function filter:filter(prompt)
     end
     return out..fg(last)..bg(blue)..arrow..fg(ink)..(failed and " $! " or " $ ")..e.."0m"..fg(blue)..arrow..e.."0m\n"..e.."36m● "..e.."92m>"..e.."0m ",false
 end
+
+local first=true
+clink.onbeginedit(function()
+    if not first then return end
+    first=false
+    if console.getwidth()<74 or console.getheight()<23 then return end
+    local f=io.open(os.getenv("LOCALAPPDATA").."\\LainTerminal\\CMD.ans","r")
+    if f then
+        local data=f:read("*a")
+        f:close()
+        io.write(data)
+    end
+end)
