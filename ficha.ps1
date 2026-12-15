@@ -30,7 +30,7 @@ foreach($shell in 'CMD','PowerShell'){
  $info[14+$j]=$bar+$reset
  }
  $list=for($k=0;$k -lt $art.Length;$k++){
- '  '+"$e[38;2;162;182;184m"+$art[$k]+$reset+'     '+$info[$k]+$reset
+ '  '+"$e[38;2;19;13;27m"+$art[$k]+$reset+'     '+$info[$k]+$reset
  }
  [IO.File]::WriteAllLines("$d\$shell.ans",[string[]]$list)
 }
