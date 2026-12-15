@@ -18,7 +18,7 @@ foreach($shell in 'CMD','PowerShell'){
  $info[1]=$mint+$name
  $info[2]=$dim+('-'*$name.Length)
  $i=4
- foreach($item in ([ordered]@{Sistema="Windows $ver $($os.DisplayVersion)";Build=$os.CurrentBuild;Shell=$shell;Git=$git;Fuente='Wired Pixel';CPU=$cpu;Hilos=[Environment]::ProcessorCount;RAM=$ram}).GetEnumerator()){
+ foreach($item in ([ordered]@{Sistema="Windows $ver $($os.DisplayVersion)";Build=$os.CurrentBuild;Shell=$shell;Git=$git;Fuente='Monocraft';CPU=$cpu;Hilos=[Environment]::ProcessorCount;RAM=$ram}).GetEnumerator()){
  $info[$i++]=$mint+$item.Key.PadRight(9)+$white+$item.Value
  }
  foreach($j in 0,1){
@@ -34,3 +34,4 @@ foreach($shell in 'CMD','PowerShell'){
  }
  [IO.File]::WriteAllLines("$d\$shell.ans",[string[]]$list)
 }
+

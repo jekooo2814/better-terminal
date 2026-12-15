@@ -15,7 +15,7 @@ foreach($p in $j.profiles.list){
  elseif($p.commandline -match '(powershell|pwsh)\.exe$'){ $p.commandline+=' -NoLogo' }
  elseif(!$p.commandline -and $p.guid -eq '{0caa0dad-35be-5f56-a8ff-afceeeaa6101}'){ $p|Add-Member NoteProperty commandline 'cmd.exe /k' -Force }
  elseif(!$p.commandline -and $p.guid -eq '{61c54bbd-c2c6-5271-96e7-009a87ff44bf}'){ $p|Add-Member NoteProperty commandline 'powershell.exe -NoLogo' -Force }
- foreach($pair in (@{font=@{face='Wired Pixel';size=10};background='#20272B';opacity=94;foreground='#E1E3FA';cursorColor='#72F7DA';padding='14, 10, 14, 10';cursorShape='filledBox'}).GetEnumerator()){
+ foreach($pair in (@{font=@{face='Monocraft, Wired Pixel';size=12};background='#20272B';opacity=80;foreground='#E1E3FA';cursorColor='#72F7DA';padding='14, 10, 14, 10';cursorShape='filledBox'}).GetEnumerator()){
  $p|Add-Member NoteProperty $pair.Key $pair.Value -Force
  }
  }
@@ -44,6 +44,7 @@ if(!(Test-Path $k)){New-Item $k|Out-Null}
 New-ItemProperty $k AutoRun -Value ('"'+$d+'\inicio.cmd"') -Force|Out-Null
 [IO.File]::WriteAllText($wt,($j|ConvertTo-Json -Depth 50))
 Write-Host 'Listo. Cierra y abre Windows Terminal.'
+
 
 
 
