@@ -17,9 +17,9 @@ function global:prompt {
         }
     }
     $global:LASTEXITCODE=$previous
-    $rose='224;103;120'
+    $rose='207;170;255'
     $gold='255;238;144'
-    $blue='66;161;245'
+    $blue='106;54;166'
     $ink='28;34;50'
     $arrow=[char]0xe0b0
     $out="$e[0;38;2;"+$rose+"m$([char]0xe0b6)$e[48;2;"+$rose+";38;2;"+$ink+"m $env:USERNAME "
@@ -29,7 +29,7 @@ function global:prompt {
         $prev=$gold
     }
     $status=if($ok){'$'}else{'$!'}
-    $out+="$e[38;2;"+$prev+";48;2;"+$blue+"m$arrow$e[38;2;"+$ink+"m $status $e[0;38;2;"+$blue+"m$arrow$e[0m"
+    $out+="$e[38;2;"+$prev+";48;2;"+$blue+"m$arrow$e[38;2;"+"255;249;255m $status $e[0;38;2;"+$blue+"m$arrow$e[0m"
     Write-Host $out
     Write-Host "$e[36m$([char]0x25cf) $e[92m>$e[0m" -NoNewline
     ' '
