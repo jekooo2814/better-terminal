@@ -1,16 +1,16 @@
 # Better Terminal
 
-A theme and personalization pack for **Windows Terminal** and **WezTerm**, with Monocraft and Wired Pixel fonts, a Lain pixel-art welcome card, welcome media (ASCII/ANSI, URLs, images, custom system stats), Powerline prompts for PowerShell and Command Prompt, Oh My Posh time/date prompt, Git shortcuts, a theme picker and a full personalization menu. It applies to the current user. Older installs in `%LOCALAPPDATA%\LainTerminal` are migrated automatically to `%LOCALAPPDATA%\BetterTerminal`.
+A theme, TUI control center and personalization pack for **Windows Terminal** and **WezTerm**, with Monocraft and Wired Pixel fonts, Lain pixel-art welcome card, custom welcome media (ASCII/ANSI, URLs, images), editable system stats and dynamic widgets (weather and custom PowerShell commands), portable **Oh My Posh** prompt with time/date, custom font installer (file or URL), Powerline prompts for PowerShell and Command Prompt, Git shortcuts, a theme picker and a full boxed TUI personalization menu. It applies to the current user. Older installs in `%LOCALAPPDATA%\LainTerminal` are migrated automatically to `%LOCALAPPDATA%\BetterTerminal`.
 
 ## Install with npx (easiest)
 
-Anyone with Node.js 18+ on Windows can install or update everything with one command once the npm package is published:
+Anyone with Node.js 18+ on Windows can install or update everything with one command:
 
 ```powershell
 npx better-terminal
 ```
 
-Other CLI shortcuts:
+It opens the TUI selector on existing installs and installs automatically on a new PC. Other CLI shortcuts:
 
 ```powershell
 npx better-terminal theme            # theme picker
@@ -18,12 +18,16 @@ npx better-terminal theme Sakura     # switch theme by name
 npx better-terminal customize        # full personalization menu
 npx better-terminal art <file|url>      # welcome media: file, image, or URL
 npx better-terminal stats               # welcome system stats editor
+npx better-terminal widgets             # weather and custom command widgets
+npx better-terminal omp                 # Oh My Posh prompt settings
 npx better-terminal font <file|url>     # install a custom font
 npx better-terminal wallpaper <file>     # background image/GIF/video (Explorer picker in app)
-npx better-terminal show             # print current config
-npx better-terminal reset            # restore defaults
-npx better-terminal doctor           # show install and config locations
+npx better-terminal show                 # print current config
+npx better-terminal reset                # restore defaults
+npx better-terminal doctor               # show install and config locations
 ```
+
+Releases are tagged on GitHub (`v1.0.0`, `v1.1.0`, `v1.2.0`) with a downloadable `better-terminal.tgz` asset on the latest release.
 
 The same commands work from a local checkout with `npm pack` or `npm link`. While the npm package is not yet published, use the manual install below.
 
@@ -152,6 +156,23 @@ Oh My Posh is installed automatically by the installer as a pinned portable buil
 
 Time and date live in the Oh My Posh prompt, not in the welcome screen. Toggle them with **Prompt: time & date** and change the Go date layout with **Time/date format** in `tcustomice` (default `Mon 02 Jan 15:04` displays something like `Sat 19 Dec 16:39`). Theme changes regenerate `omp.json` and keep colors in sync. Set **Prompt engine: Oh My Posh** to Off to fall back to the built-in prompt. Reopen PowerShell/CMD after switching the prompt engine.
 
+### Oh My Posh settings menu
+
+A dedicated TUI is available from `better-terminal` → **Oh My Posh settings**, `tcustomice` → **Oh My Posh settings**, or `npx better-terminal omp`. It toggles and edits every prompt segment with arrow keys: engine on/off, username, Git branch, folder/path, folder style, time/date, time/date format and status. Changes regenerate `%LOCALAPPDATA%\BetterTerminal\omp.json`; reopen PowerShell/CMD to apply prompt engine changes.
+
+### Widgets: weather and custom commands
+
+`better-terminal` → **Widgets (weather, custom command)**, `tcustomice` → **Welcome: widgets**, or `npx better-terminal widgets` opens a TUI to:
+
+- Enable/disable the **Weather** widget (uses wttr.in, cache in `weather.txt`).
+- Set weather location to a city or `AUTO` for IP-based location.
+- Refresh weather now.
+- Add a custom widget: a label plus any PowerShell command, e.g. `(Get-Process).Count` or `(Get-Date).ToString("HH:mm")`.
+- Remove a custom widget.
+- Refresh widgets and redraw the card.
+
+Widgets are stored as dynamic lines in `stats.txt`: `Weather={weather}` and `Label={cmd:...}`.
+
 ### Lightweight design
 
 Better Terminal does not run a background process or daemon. The installed runtime is native PowerShell and Clink Lua, the welcome screen is pre-rendered ANSI text, and the prompt caches the Git executable path and skips launching Git outside repositories. Oh My Posh uses the portable single executable; Node.js is only used transiently when you run `npx better-terminal` and exits immediately after launching the PowerShell installer or menu. If you want the Rust-based terminal host as well, install WezTerm (`winget install wez.wezterm`); the same theme and settings are synced to it automatically.
@@ -237,6 +258,10 @@ Choose any custom background with **better-terminal** → **Background image / G
 ## Roll back
 
 Backups of the original `settings.json`, PowerShell profiles and any existing WezTerm config are stored in `%LOCALAPPDATA%\BetterTerminal\backup`. Compare the copies before restoring if you have made later edits. Remove the line that loads `BetterTerminal\shell.ps1` from each PowerShell profile and delete the `AutoRun` value under `HKCU\Software\Microsoft\Command Processor` only if it points to `BetterTerminal\startup.cmd` (or the legacy `inicio.cmd`). Restore `settings.json` into the Windows Terminal settings folder, remove `%USERPROFILE%\.config\wezterm\wezterm.lua` if it is the Better Terminal config, and delete `%LOCALAPPDATA%\BetterTerminal`. Fonts can stay installed; the portable Oh My Posh binary lives in `%LOCALAPPDATA%\Programs\oh-my-posh`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing, commit conventions and pull request guidelines. Changes are documented in [CHANGELOG.md](CHANGELOG.md), and security reporting is covered in [SECURITY.md](SECURITY.md).
 
 Inspired by [26zl/PowerShellPerfect](https://github.com/26zl/PowerShellPerfect) for the Oh My Posh prompt, portable Oh My Posh binary and personalization ideas.
 
