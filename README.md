@@ -41,6 +41,16 @@ Close and reopen Windows Terminal. If the font takes a while to appear, sign out
 
 Running `.\install.ps1` again updates an existing installation. It keeps `config.json`, `themes.user.json` and the original backups in `%LOCALAPPDATA%\LainTerminal\backup`.
 
+## Control center selector
+
+Run `better-terminal` in PowerShell or Command Prompt for an arrow-key menu that brings everything together:
+
+```powershell
+better-terminal
+```
+
+The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, custom ASCII/ANSI art, custom background image, config viewer, WezTerm launcher, installer/updater, reset and doctor. `npx better-terminal` opens the same selector after the first install.
+
 ## Themes
 
 ```powershell
@@ -158,6 +168,7 @@ In WezTerm, tabs use **Ctrl + Shift + T** and **Ctrl + Tab** / **Ctrl + Shift + 
 | `gitHelp` | Shortcut reminder |
 | `ttheme` | Theme picker |
 | `tcustomice` | Personalization menu (`tcustomize` also works) |
+| `better-terminal` | Control center selector menu |
 
 Both shells show the Git branch in repositories. The status segment shows `$` and switches to `$!` with the failure color when the last command fails. The welcome card appears next to Lain on windows of at least 74 columns and 23 rows. To refresh static card and stats data after changing hardware or Windows version, run `& "$env:LOCALAPPDATA\LainTerminal\card.ps1"`. Card data is stored outside the repository. Git shortcuts accept Git arguments.
 

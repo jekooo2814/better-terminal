@@ -36,6 +36,7 @@
     "core.ps1",
     "theme.ps1",
     "customize.ps1",
+    "better-terminal.ps1",
     "wezterm.lua",
     "themes.json",
     "config.default.json",

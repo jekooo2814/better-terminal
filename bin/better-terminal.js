@@ -24,9 +24,14 @@ function installRoot() {
   return path.join(localAppData(), 'LainTerminal');
 }
 
-function installedScript(name) {
+function installedScriptOrNull(name) {
   const file = path.join(installRoot(), name);
-  if (!fs.existsSync(file)) {
+  return fs.existsSync(file) ? file : null;
+}
+
+function installedScript(name) {
+  const file = installedScriptOrNull(name);
+  if (!file) {
     fail('Better Terminal is not installed yet. Run: npx better-terminal');
   }
   return file;
@@ -55,8 +60,9 @@ function showHelp() {
   console.log(`better-terminal ${pkg.version}
 
 Usage:
-  npx better-terminal                 Install or update Better Terminal
+  npx better-terminal                 Open selector menu (installs if missing)
   npx better-terminal install         Install or update Better Terminal
+  npx better-terminal menu            Open the control center selector
   npx better-terminal theme [name]    Open theme picker or switch by name
   npx better-terminal theme -List     List themes
   npx better-terminal customize       Open the personalization menu
@@ -99,6 +105,10 @@ function setFileOption(script, flagName, value, label) {
 }
 
 if (!args.length) {
+  const hub = installedScriptOrNull('better-terminal.ps1');
+  if (hub && process.stdin.isTTY && process.stdout.isTTY) {
+    runPowerShell(hub, []);
+  }
   runPowerShell(path.join(pkgRoot, 'install.ps1'), []);
 }
 
@@ -117,6 +127,12 @@ switch (command) {
   case 'install':
   case 'update':
     runPowerShell(path.join(pkgRoot, 'install.ps1'), args.slice(1));
+    break;
+
+  case 'menu':
+  case 'selector':
+  case 'hub':
+    runPowerShell(installedScript('better-terminal.ps1'), args.slice(1));
     break;
 
   case 'theme': {

@@ -65,10 +65,16 @@ if(!$monoValue -or !(Test-Path -LiteralPath $mono)){
 $files = @(
     'portrait.txt','portrait2.txt','view1.ans','view2.ans','banner.ps1','help.txt',
     'shell.ps1','startup.cmd','macros.txt','lain.txt','card.ps1','themes.json',
-    'config.default.json','core.ps1','theme.ps1','customize.ps1','wezterm.lua','OFL.txt','LICENSE'
+    'config.default.json','core.ps1','theme.ps1','customize.ps1','wezterm.lua','lain.lua',
+    'better-terminal.ps1','install.ps1','components.ps1','background.ps1','WiredPixel.ttf',
+    'OFL.txt','LICENSE'
 )
 foreach($file in $files){
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $Root -Force
+    $source = Join-Path $PSScriptRoot $file
+    $destination = Join-Path $Root $file
+    if([IO.Path]::GetFullPath($source) -ine [IO.Path]::GetFullPath($destination)){
+        Copy-Item -LiteralPath $source -Destination $destination -Force
+    }
 }
 $configPath = Join-Path $Root 'config.json'
 if(!(Test-Path -LiteralPath $configPath)){

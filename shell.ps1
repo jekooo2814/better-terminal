@@ -7,6 +7,7 @@ function global:gitHelp { Get-Content "$env:LOCALAPPDATA\LainTerminal\help.txt" 
 function global:ttheme { & "$env:LOCALAPPDATA\LainTerminal\theme.ps1" @args }
 function global:tcustomice { & "$env:LOCALAPPDATA\LainTerminal\customize.ps1" @args }
 function global:tcustomize { & "$env:LOCALAPPDATA\LainTerminal\customize.ps1" @args }
+function global:better-terminal { & "$env:LOCALAPPDATA\LainTerminal\better-terminal.ps1" @args }
 
 function global:prompt {
     $ok = $?
