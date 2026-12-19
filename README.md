@@ -1,16 +1,24 @@
 # Better Terminal
 
+[![npm version](https://img.shields.io/npm/v/better-terminal-cli?color=cf5aa0)](https://www.npmjs.com/package/better-terminal-cli)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6)
+
 A theme, TUI control center and personalization pack for **Windows Terminal** and **WezTerm**, with Monocraft and Wired Pixel fonts, Lain pixel-art welcome card, custom welcome media (ASCII/ANSI, URLs, images), editable system stats and dynamic widgets (weather and custom PowerShell commands), portable **Oh My Posh** prompt with time/date, custom font installer (file or URL), Powerline prompts for PowerShell and Command Prompt, Git shortcuts, a theme picker and a full boxed TUI personalization menu. It applies to the current user. Older installs in `%LOCALAPPDATA%\LainTerminal` are migrated automatically to `%LOCALAPPDATA%\BetterTerminal`.
 
 ## Install with npx (easiest)
 
-Anyone with Node.js 18+ on Windows can install or update everything with one command:
+Published on npm as **[better-terminal-cli](https://www.npmjs.com/package/better-terminal-cli)**. Anyone with Node.js 18+ on Windows can install or update everything with one command:
 
 ```powershell
 npx better-terminal-cli
 ```
 
-It opens the TUI selector on existing installs and installs automatically on a new PC. Other CLI shortcuts:
+It opens the TUI selector on existing installs and installs automatically on a new PC.
+
+> **Windows note:** run `npx better-terminal-cli` from any folder **outside** this repository checkout (for example `cd $env:USERPROFILE`). Inside the cloned repo, Windows CMD's npx resolves the local source package instead of the published package; use `.\install.ps1` there or run npx from another directory.
+
+Other CLI shortcuts:
 
 ```powershell
 npx better-terminal-cli theme            # theme picker
@@ -27,9 +35,16 @@ npx better-terminal-cli reset                # restore defaults
 npx better-terminal-cli doctor               # show install and config locations
 ```
 
-Releases are tagged on GitHub (`v1.0.0`, `v1.1.0`, `v1.2.0`) with a downloadable `better-terminal.tgz` asset on the latest release.
+Releases are tagged on GitHub (`v1.0.0`, `v1.1.0`, `v1.2.0`, `v1.2.1`) with a `better-terminal.tgz` asset on each release. The npm package is currently **1.2.1** (`npx better-terminal-cli@latest`).
 
-The same commands work from a local checkout with `npm pack` or `npm link`. While the npm package is not yet published, use the manual install below.
+The same commands work from a local checkout with `npm pack` or `npm link`.
+
+If npx shows an old `0.0.0-stage` placeholder or `ETARGET`, npm cached the staged first publish while it was processing; clear the npm cache and retry:
+
+```powershell
+npm cache clean --force
+npx better-terminal-cli@latest --version
+```
 
 Close and reopen Windows Terminal and WezTerm after installing. The npm installer sets up Windows Terminal, PowerShell, Command Prompt (Clink), WezTerm and the bundled fonts; it still needs internet access for the first Monocraft, Clink and wallpaper downloads. It creates `%LOCALAPPDATA%\BetterTerminal`, keeping your `config.json`, `themes.user.json` and backups on updates.
 
@@ -202,7 +217,7 @@ Use `better-terminal` → **Welcome media (ASCII, URL, image)** or `tcustomice` 
 }
 ```
 
-`welcomeText` holds inline ASCII/ANSI; `welcomeArtFile` holds a file path or URL. You can also pass `tcustomice -ArtFile <path-or-url>` (and `better-terminal art <path-or-url>` with the npm CLI).
+`welcomeText` holds inline ASCII/ANSI; `welcomeArtFile` holds a file path or URL. You can also pass `tcustomice -ArtFile <path-or-url>` (and `npx better-terminal-cli art <path-or-url>` with the npm CLI).
 
 ### Moving windows, tabs and focus mode
 
