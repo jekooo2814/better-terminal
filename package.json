@@ -1,0 +1,60 @@
+{
+  "name": "better-terminal",
+  "version": "1.0.0",
+  "description": "Better Terminal: customizable themes, welcome widgets, ASCII art, stats, backgrounds and prompts for Windows Terminal and WezTerm.",
+  "license": "MIT",
+  "author": "jekooo2814",
+  "homepage": "https://github.com/jekooo2814/better-terminal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jekooo2814/better-terminal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jekooo2814/better-terminal/issues"
+  },
+  "bin": {
+    "better-terminal": "bin/better-terminal.js"
+  },
+  "files": [
+    "bin",
+    "install.ps1",
+    "components.ps1",
+    "background.ps1",
+    "card.ps1",
+    "banner.ps1",
+    "shell.ps1",
+    "startup.cmd",
+    "macros.txt",
+    "help.txt",
+    "lain.lua",
+    "lain.txt",
+    "portrait.txt",
+    "portrait2.txt",
+    "view1.ans",
+    "view2.ans",
+    "WiredPixel.ttf",
+    "core.ps1",
+    "theme.ps1",
+    "customize.ps1",
+    "wezterm.lua",
+    "themes.json",
+    "config.default.json",
+    "OFL.txt",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "windows-terminal",
+    "wezterm",
+    "terminal",
+    "theme",
+    "prompt",
+    "powerline",
+    "ascii-art",
+    "customization",
+    "windows"
+  ]
+}

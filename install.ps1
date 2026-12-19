@@ -56,6 +56,27 @@ foreach($dir in 'WindowsPowerShell','PowerShell'){
 if(!(Test-Path $k)){ New-Item -Path $k -Force | Out-Null }
 New-ItemProperty -Path $k -Name AutoRun -Value $newAuto -Force | Out-Null
 
+# WezTerm compatibility config.
+$wezDir = Join-Path $env:USERPROFILE '.config\wezterm'
+$wezConfig = Join-Path $wezDir 'wezterm.lua'
+$wezMarker = 'Better Terminal (Lain Terminal) theme for WezTerm'
+$wezInstalled = $false
+if(Test-Path -LiteralPath $wezConfig){
+    $existingWez = [IO.File]::ReadAllText($wezConfig)
+    if($existingWez -match 'Better Terminal \(Lain Terminal\) theme for WezTerm'){
+        Copy-Item -LiteralPath (Join-Path $d 'wezterm.lua') -Destination $wezConfig -Force
+        $wezInstalled = $true
+    } else {
+        $backupWez = Join-Path $d 'backup\wezterm.lua'
+        if(!(Test-Path -LiteralPath $backupWez)){ Copy-Item -LiteralPath $wezConfig -Destination $backupWez }
+        Write-Warning ('Existing WezTerm config found. A backup was saved to ' + $backupWez + '. Use wezterm --config-file "' + (Join-Path $d 'wezterm.lua') + '" to try Better Terminal.')
+    }
+} else {
+    New-Item -ItemType Directory -Path $wezDir -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $d 'wezterm.lua') -Destination $wezConfig -Force
+    $wezInstalled = $true
+}
+
 $settingsDir = Split-Path -Parent $wt
 $target = Join-Path $settingsDir 'Minecraft-Cherry-Grove.png'
 $wall = Join-Path $settingsDir 'Minecraft-Cherry-Grove-Blur.png'
@@ -100,3 +121,4 @@ if($isUpdate){
 }
 Write-Host 'Type "ttheme" to pick a theme or "tcustomice" to personalize everything.'
 Write-Host 'Ctrl+Alt+F toggles focus mode (frame and tabs).'
+if($wezInstalled){ Write-Host 'WezTerm compatibility config installed.' }

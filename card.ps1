@@ -4,7 +4,7 @@ if(!$Root){ $Root = Join-Path $env:LOCALAPPDATA 'LainTerminal' }
 
 $palettePath = Join-Path $Root 'palette.ps1'
 if(!(Test-Path -LiteralPath $palettePath)){
-    throw 'palette.ps1 was not found. Run install.ps1 or theme.ps1 first.'
+    throw 'palette.ps1 was not found. Run install.ps1 or ttheme first.'
 }
 . $palettePath
 $p = $LainPalette
@@ -12,6 +12,11 @@ $e = [char]27
 $reset = $e + '[0m'
 
 function fg([string]$rgb){ return $e + '[38;2;' + $rgb + 'm' }
+
+$welcomeShowStats = $true
+if($LainOptions.ContainsKey('WelcomeShowStats')){
+    $welcomeShowStats = [bool]$LainOptions.WelcomeShowStats
+}
 
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $cpu = ((Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0').ProcessorNameString -replace '\(R\)|\(TM\)| CPU.*','').Trim()
@@ -27,24 +32,42 @@ if(!$fontLabel){ $fontLabel = 'Monocraft' }
 $art = [IO.File]::ReadAllLines((Join-Path $Root 'lain.txt'), [Text.Encoding]::UTF8)
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
+# Standalone stats block used when the Lain card is hidden.
+$statFields = [ordered]@{
+    System  = "Windows $ver $($os.DisplayVersion)"
+    Build   = $os.CurrentBuild
+    Git     = $gitVer
+    Font    = $fontLabel
+    CPU     = $cpu
+    Threads = [Environment]::ProcessorCount
+    RAM     = $ram
+}
+$statsLines = @()
+foreach($item in $statFields.GetEnumerator()){
+    $statsLines += (fg $p.CardLabel) + ('  ' + $item.Key.PadRight(9)) + (fg $p.CardText) + $item.Value + $reset
+}
+[IO.File]::WriteAllLines((Join-Path $Root 'stats.ans'), [string[]]$statsLines, $utf8)
+
 foreach($shell in 'CMD','PowerShell'){
     $info = @{}
     $name = "$env:USERNAME@$env:COMPUTERNAME"
     $info[1] = (fg $p.CardName) + $name
     $info[2] = (fg $p.CardDim) + ('-' * $name.Length)
     $i = 4
-    $fields = [ordered]@{
-        System  = "Windows $ver $($os.DisplayVersion)"
-        Build   = $os.CurrentBuild
-        Shell   = $shell
-        Git     = $gitVer
-        Font    = $fontLabel
-        CPU     = $cpu
-        Threads = [Environment]::ProcessorCount
-        RAM     = $ram
-    }
-    foreach($item in $fields.GetEnumerator()){
-        $info[$i++] = (fg $p.CardLabel) + $item.Key.PadRight(9) + (fg $p.CardText) + $item.Value
+    if($welcomeShowStats){
+        $fields = [ordered]@{
+            System  = "Windows $ver $($os.DisplayVersion)"
+            Build   = $os.CurrentBuild
+            Shell   = $shell
+            Git     = $gitVer
+            Font    = $fontLabel
+            CPU     = $cpu
+            Threads = [Environment]::ProcessorCount
+            RAM     = $ram
+        }
+        foreach($item in $fields.GetEnumerator()){
+            $info[$i++] = (fg $p.CardLabel) + $item.Key.PadRight(9) + (fg $p.CardText) + $item.Value
+        }
     }
     foreach($row in 0,1){
         $bar = ''

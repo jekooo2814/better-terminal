@@ -1,5 +1,16 @@
   gs        Git status and branch       gd         Git diff
   gb        Branches                    glog       Last 15 commits
   cwd       Current directory           ..         Up one level (CMD)
-  ttheme     Theme picker                tcustomice  Personalization menu
+  ttheme    Theme picker                tcustomice  Personalization menu
   gitHelp   This help
+
+  Windows Terminal keys
+  Ctrl+Alt+F     Toggle focus mode (title bar and tabs)
+  Ctrl+Shift+T   New tab
+  Ctrl+Tab       Next tab
+  Ctrl+Shift+W   Close tab
+  Alt+Space, M   Move window with arrow keys, Enter to finish
+  Win+Arrows     Snap / maximize; Win+Shift+Arrows moves to another monitor
+
+  Welcome widgets: use tcustomice to toggle Lain card, stats, clock, date
+  and custom ASCII/ANSI art file.
