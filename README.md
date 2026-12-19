@@ -115,7 +115,19 @@ Threads=16
 RAM=15.3 GiB
 ```
 
-`{shell}` is replaced with `CMD` or `PowerShell`. Edit the file from `better-terminal` → **Welcome stats (edit lines)** or `tcustomice` → **Welcome: edit stats**: open it in Notepad, edit lines in the terminal, or restore automatic hardware stats. The card and welcome screen refresh automatically.
+`{shell}` is replaced with `CMD` or `PowerShell`. Values can also use Windows environment variables and dynamic variables anywhere in `stats.txt`:
+
+```text
+Environment:  {env:USERNAME}   {env:USERPROFILE}   %PATH%   $env:TEMP
+System:       {os} {osversion} {build} {user} {host} {domain} {arch}
+Hardware:     {cpu} {threads} {ram} {freeram} {disk:C} {uptime} {battery}
+Date / time:  {date:yyyy-MM-dd}  {time:HH:mm}  {datetime:yyyy-MM-dd HH:mm}
+Apps:         {git} {psversion} {shell}
+Weather:      {weather}
+Custom:       {cmd:(Get-Process).Count}   {cmd:(Get-Date).ToString("HH:mm")}
+```
+
+Unknown or malformed variables are left visible in the output. All placeholders are resolved automatically every time the welcome card is regenerated. Edit the file from `better-terminal` → **Welcome stats (edit lines)** or `tcustomice` → **Welcome: edit stats**: open it in Notepad, edit lines in the terminal, or restore automatic hardware stats. The card and welcome screen refresh automatically.
 
 ### Custom fonts from a file or URL
 

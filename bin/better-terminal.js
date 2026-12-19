@@ -70,6 +70,8 @@ Usage:
   npx better-terminal reset           Reset settings to defaults
   npx better-terminal art <file|url>  Set custom ASCII/ANSI/image welcome media
   npx better-terminal stats            Edit welcome system stats
+  npx better-terminal widgets          Weather and custom command widgets
+  npx better-terminal omp              Oh My Posh prompt settings
   npx better-terminal font <file|url> Install a custom font
   npx better-terminal wallpaper <file> Set custom background image
   npx better-terminal doctor          Show install and config locations
@@ -174,6 +176,15 @@ switch (command) {
 
   case 'stats':
     runPowerShell(installedScript('welcome-stats.ps1'), args.slice(1));
+    break;
+
+  case 'widgets':
+    runPowerShell(installedScript('widgets.ps1'), args.slice(1));
+    break;
+
+  case 'omp':
+  case 'oh-my-posh':
+    runPowerShell(installedScript('omp-settings.ps1'), args.slice(1));
     break;
 
   case 'font':

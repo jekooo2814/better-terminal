@@ -35,6 +35,7 @@
     "welcomeShowLain": true,
     "welcomeShowStats": true,
     "welcomeArtFile": "",
-    "welcomeText": ""
+    "welcomeText": "",
+    "weatherLocation": ""
   }
 }

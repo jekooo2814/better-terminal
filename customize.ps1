@@ -108,6 +108,7 @@ $script:Rows = @(
     [pscustomobject]@{ Kind='item'; Key='welcomeShowLain'; Label='Welcome: Lain card'; Scope='welcome'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='welcomeShowStats'; Label='Welcome: system stats'; Scope='welcome'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='welcomeStatsEdit'; Label='Welcome: edit stats'; Scope='welcome'; Type='text' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeWidgets'; Label='Welcome: widgets'; Scope='welcome'; Type='text' },
     [pscustomobject]@{ Kind='item'; Key='welcomeArtFile'; Label='Welcome: ASCII/URL/image'; Scope='welcome'; Type='text' },
     [pscustomobject]@{ Kind='header'; Text='Shell prompt' },
     [pscustomobject]@{ Kind='item'; Key='useOhMyPosh'; Label='Prompt engine: Oh My Posh'; Scope='prompt'; Type='bool' },
@@ -118,6 +119,7 @@ $script:Rows = @(
     [pscustomobject]@{ Kind='item'; Key='showClock'; Label='Prompt: time & date'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='timeFormat'; Label='Time/date format'; Scope='prompt'; Type='text' },
     [pscustomobject]@{ Kind='item'; Key='showStatus'; Label='Prompt: status ($ / $!)'; Scope='prompt'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='ompSettings'; Label='Oh My Posh settings'; Scope='prompt'; Type='text' },
     [pscustomobject]@{ Kind='header'; Text='Maintenance' },
     [pscustomobject]@{ Kind='item'; Key='reset'; Label='Reset to defaults'; Scope='action'; Type='action' }
 )
@@ -187,6 +189,8 @@ function Get-LainDisplayValue {
             }
             return 'Automatic'
         }
+        'welcomeWidgets' { return 'Weather and custom command widgets' }
+        'ompSettings' { return 'Segments, time/date, engine' }
         'welcomeArtFile' {
             $inline = ''
             if($s.PSObject.Properties.Name -contains 'welcomeText' -and $s.welcomeText){ $inline = [string]$s.welcomeText }
@@ -505,6 +509,20 @@ function Invoke-LainFontPicker {
     $script:Message = 'Font settings updated.'
 }
 
+function Invoke-LainWidgets {
+    & (Join-Path $script:Root 'widgets.ps1')
+    $script:Config = Get-LainConfig $script:Root
+    $script:Theme = Get-ActiveTheme
+    $script:Message = 'Widgets updated.'
+}
+
+function Invoke-LainOmpSettings {
+    & (Join-Path $script:Root 'omp-settings.ps1')
+    $script:Config = Get-LainConfig $script:Root
+    $script:Theme = Get-ActiveTheme
+    $script:Message = 'Oh My Posh settings updated.'
+}
+
 function Invoke-LainTimeFormatEdit {
     $p = $script:Config.prompt
     $value = Read-LainTimeFormat ([string]$p.timeFormat)
@@ -572,16 +590,20 @@ try {
         if($k -eq 'LeftArrow' -or $k -eq 'RightArrow'){
             if($row.Key -eq 'reset'){ continue }
             $dir = if($k -eq 'RightArrow'){ 1 } else { -1 }
-            $keepMessage = $row.Key -in @('wallpaperPath','welcomeArtFile','customFont','welcomeStatsEdit')
+            $keepMessage = $row.Key -in @('wallpaperPath','welcomeArtFile','customFont','welcomeStatsEdit','welcomeWidgets','ompSettings')
             if($dir -gt 0){
                 if($row.Key -eq 'wallpaperPath'){ Invoke-LainWallpaperEdit; continue }
                 if($row.Key -eq 'welcomeArtFile'){ Invoke-LainArtFileEdit; continue }
                 if($row.Key -eq 'timeFormat'){ Invoke-LainTimeFormatEdit; continue }
                 if($row.Key -eq 'welcomeStatsEdit'){ Invoke-LainStatsEdit; continue }
+                if($row.Key -eq 'welcomeWidgets'){ Invoke-LainWidgets; continue }
+                if($row.Key -eq 'ompSettings'){ Invoke-LainOmpSettings; continue }
                 if($row.Key -eq 'customFont'){ Invoke-LainFontPicker; continue }
             } else {
                 if($row.Key -eq 'timeFormat'){ continue }
                 if($row.Key -eq 'welcomeStatsEdit'){ continue }
+                if($row.Key -eq 'welcomeWidgets'){ continue }
+                if($row.Key -eq 'ompSettings'){ continue }
             }
             Adjust-LainItem $row $dir
             if(!$keepMessage){ $script:Message = '' }
@@ -599,6 +621,8 @@ try {
             if($row.Key -eq 'welcomeArtFile'){ Invoke-LainArtFileEdit; continue }
             if($row.Key -eq 'timeFormat'){ Invoke-LainTimeFormatEdit; continue }
             if($row.Key -eq 'welcomeStatsEdit'){ Invoke-LainStatsEdit; continue }
+            if($row.Key -eq 'welcomeWidgets'){ Invoke-LainWidgets; continue }
+            if($row.Key -eq 'ompSettings'){ Invoke-LainOmpSettings; continue }
             if($row.Key -eq 'customFont'){ Invoke-LainFontPicker; continue }
             if($row.Key -eq 'reset'){
                 if($script:ResetPending){

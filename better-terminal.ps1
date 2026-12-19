@@ -30,6 +30,8 @@ function Get-HubItems {
         [pscustomobject]@{ Key='font'; Label='Custom font (file / URL)'; Value=('Current: ' + [string]$Config.terminal.fontFamily) },
         [pscustomobject]@{ Key='art'; Label='Welcome media (ASCII, URL, image)'; Value=$artValue },
         [pscustomobject]@{ Key='welcomeStats'; Label='Welcome stats (edit lines)'; Value=$statsValue },
+        [pscustomobject]@{ Key='widgets'; Label='Widgets (weather, custom command)'; Value='Dynamic welcome widget lines' },
+        [pscustomobject]@{ Key='omp'; Label='Oh My Posh settings'; Value='Segments, time/date, engine' },
         [pscustomobject]@{ Key='wallpaper'; Label='Background image / GIF / video'; Value=$wallValue },
         [pscustomobject]@{ Key='show'; Label='Show current config'; Value='JSON' },
         [pscustomobject]@{ Key='update'; Label='Install / Update Better Terminal'; Value='Keeps your config' },
@@ -193,6 +195,14 @@ try {
             'welcomeStats' {
                 & (Join-Path $Root 'welcome-stats.ps1')
                 $script:HubMessage = 'Welcome stats updated.'
+            }
+            'widgets' {
+                & (Join-Path $Root 'widgets.ps1')
+                $script:HubMessage = 'Widgets updated.'
+            }
+            'omp' {
+                & (Join-Path $Root 'omp-settings.ps1')
+                $script:HubMessage = 'Oh My Posh settings updated.'
             }
             'wallpaper' {
                 $file = Select-LainOpenFile 'Background image, GIF or video' 'Images, GIFs and videos (*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v|Images and GIFs (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp|Videos (*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v'

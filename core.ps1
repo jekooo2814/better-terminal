@@ -797,6 +797,193 @@ function Set-LainWallpaperFile {
     return $target
 }
 
+function Get-LainWeatherText {
+    param([string]$Root)
+    $Root = Get-LainRoot $Root
+    $file = Join-Path $Root 'weather.txt'
+    if(Test-Path -LiteralPath $file){
+        $text = ([IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)).Trim()
+        if($text){ return $text }
+    }
+    return ''
+}
+
+function Update-LainWeather {
+    param([string]$Root, [string]$Location)
+    $Root = Get-LainRoot $Root
+    $loc = ''
+    if($Location -and $Location.Trim()){ $loc = [Uri]::EscapeDataString($Location.Trim()) }
+    $url = 'https://wttr.in/' + $loc + '?format=%t+%C&lang=en'
+    $tmp = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + '.txt')
+    & curl.exe -fsSL --max-time 15 -A 'Better-Terminal' $url -o $tmp 2>$null
+    if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $tmp)){
+        if(Test-Path -LiteralPath $tmp){ Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+        throw 'Weather service is unavailable. Check your connection or try another city.'
+    }
+    $text = ([IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)).Trim()
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    $text = $text -replace ([string][char]27 + '\[[0-9;]*m'), ''
+    $text = ($text -replace '\s+', ' ').Trim()
+    if(!$text){ throw 'Weather service returned no data.' }
+    Write-LainTextFile (Join-Path $Root 'weather.txt') $text
+    return $text
+}
+
+function Get-LainStatSystemInfo {
+    if($script:LainStatInfoCache){ return $script:LainStatInfoCache }
+    $info = @{}
+    try {
+        $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+        $ver = if([int]$os.CurrentBuild -ge 22000){ '11' } else { '10' }
+        $info['os'] = 'Windows ' + $ver + ' ' + [string]$os.DisplayVersion
+        $info['osversion'] = [string]$os.DisplayVersion
+        $info['build'] = [string]$os.CurrentBuild
+    } catch {}
+    try { $info['cpu'] = ((Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0').ProcessorNameString -replace '\(R\)|\(TM\)| CPU.*','').Trim() } catch { $info['cpu'] = '' }
+    try {
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $ci = New-Object Microsoft.VisualBasic.Devices.ComputerInfo
+        $info['ram'] = '{0:N1} GiB' -f ($ci.TotalPhysicalMemory / 1GB)
+        $info['freeram'] = '{0:N1} GiB' -f ($ci.AvailablePhysicalMemory / 1GB)
+    } catch {}
+    try {
+        $uptime = (Get-Date) - (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime
+        $info['uptime'] = ('{0}d {1}h {2}m' -f [int]$uptime.TotalDays, $uptime.Hours, $uptime.Minutes)
+    } catch { $info['uptime'] = '' }
+    try {
+        $bat = Get-CimInstance Win32_Battery -ErrorAction Stop | Select-Object -First 1
+        if($bat -and $bat.EstimatedChargeRemaining){ $info['battery'] = [string]$bat.EstimatedChargeRemaining + '%' } else { $info['battery'] = 'n/a' }
+    } catch { $info['battery'] = 'n/a' }
+    try { $info['git'] = ((git --version) -replace 'git version |\.windows.*','') } catch { $info['git'] = 'n/a' }
+    $script:LainStatInfoCache = $info
+    return $info
+}
+
+function Resolve-LainStatValue {
+    param([string]$Root, [string]$Value)
+    $Root = Get-LainRoot $Root
+    $out = [string]$Value
+    $guard = 0
+    while(($guard -lt 8) -and ($out -match '\{cmd:([^{}]*)\}')){
+        $guard++
+        $token = $Matches[0]
+        $cmd = $Matches[1]
+        $result = 'error'
+        try {
+            $raw = & ([scriptblock]::Create($cmd)) 2>$null | Out-String
+            $result = ($raw -replace '\s+', ' ').Trim()
+            if(!$result){ $result = ' ' }
+            if($result.Length -gt 140){ $result = $result.Substring(0, 139) + '...' }
+        } catch { $result = 'error' }
+        $out = $out.Replace($token, $result)
+    }
+
+    # Windows %VAR% and PowerShell $env:VAR references.
+    for($i = 0; $i -lt 30; $i++){
+        if($out -match '%([A-Za-z_][A-Za-z0-9_]*)%'){
+            $token = $Matches[0]; $name = $Matches[1]
+            $val = [Environment]::GetEnvironmentVariable($name)
+            if($null -eq $val){ break }
+            $out = $out.Replace($token, $val)
+        } else { break }
+    }
+    for($i = 0; $i -lt 30; $i++){
+        if($out -match '\$env:([A-Za-z_][A-Za-z0-9_]*)'){
+            $token = $Matches[0]; $name = $Matches[1]
+            $val = [Environment]::GetEnvironmentVariable($name)
+            if($null -eq $val){ break }
+            $out = $out.Replace($token, $val)
+        } else { break }
+    }
+
+    # {token} and {token:argument} placeholders for Windows variables, dates and system info.
+    $pattern = '\{([a-zA-Z][a-zA-Z0-9_]*)(?::([^}]*))?\}'
+    for($guard = 0; $guard -lt 40; $guard++){
+        $matchesFound = [regex]::Matches($out, $pattern)
+        if($matchesFound.Count -eq 0){ break }
+        $changed = $false
+        $info = $null
+        foreach($m in $matchesFound){
+            $name = $m.Groups[1].Value.ToLowerInvariant()
+            $arg = $m.Groups[2].Value
+            $replacement = $null
+            switch($name){
+                'weather' { $replacement = Get-LainWeatherText $Root; if(!$replacement){ $replacement = 'n/a' } }
+                'env' {
+                    if($arg){
+                        $v = [Environment]::GetEnvironmentVariable($arg)
+                        if($null -ne $v){ $replacement = $v } else { $replacement = '' }
+                    }
+                }
+                'shell' { $replacement = 'PowerShell' }
+                'user' { $replacement = [string]$env:USERNAME }
+                'username' { $replacement = [string]$env:USERNAME }
+                'host' { $replacement = [string]$env:COMPUTERNAME }
+                'computername' { $replacement = [string]$env:COMPUTERNAME }
+                'domain' { $replacement = [string]$env:USERDOMAIN }
+                'userdomain' { $replacement = [string]$env:USERDOMAIN }
+                'home' { $replacement = [string]$env:USERPROFILE }
+                'profile' { $replacement = [string]$env:USERPROFILE }
+                'appdata' { $replacement = [string]$env:APPDATA }
+                'localappdata' { $replacement = [string]$env:LOCALAPPDATA }
+                'temp' { $replacement = [string]$env:TEMP }
+                'path' { $replacement = [string]$env:Path }
+                'arch' { $replacement = [string]$env:PROCESSOR_ARCHITECTURE }
+                'processor_architecture' { $replacement = [string]$env:PROCESSOR_ARCHITECTURE }
+                'processor' { $replacement = [string]$env:PROCESSOR_IDENTIFIER }
+                'psversion' { $replacement = $PSVersionTable.PSVersion.ToString() }
+                'threads' { $replacement = [string][Environment]::ProcessorCount }
+                'date' {
+                    $fmt = if($arg){ $arg } else { 'yyyy-MM-dd' }
+                    try { $replacement = [DateTime]::Now.ToString($fmt) } catch { $replacement = [DateTime]::Now.ToString('yyyy-MM-dd') }
+                }
+                'time' {
+                    $fmt = if($arg){ $arg } else { 'HH:mm' }
+                    try { $replacement = [DateTime]::Now.ToString($fmt) } catch { $replacement = [DateTime]::Now.ToString('HH:mm') }
+                }
+                'datetime' {
+                    $fmt = if($arg){ $arg } else { 'yyyy-MM-dd HH:mm' }
+                    try { $replacement = [DateTime]::Now.ToString($fmt) } catch { $replacement = [DateTime]::Now.ToString('yyyy-MM-dd HH:mm') }
+                }
+                'disk' {
+                    $drive = if($arg){ $arg.TrimEnd(':', '\') } else { 'C' }
+                    try {
+                        $di = [IO.DriveInfo]::new($drive)
+                        $replacement = ('{0:N1} GB free / {1:N1} GB' -f ($di.AvailableFreeSpace / 1GB), ($di.TotalSize / 1GB))
+                    } catch { $replacement = 'n/a' }
+                }
+                default {
+                    if(@('os','osversion','build','cpu','ram','freeram','uptime','battery','git') -contains $name){
+                        if(!$info){ $info = Get-LainStatSystemInfo }
+                        $replacement = [string]$info[$name]
+                        if(!$replacement){ $replacement = 'n/a' }
+                    }
+                }
+            }
+            if($null -ne $replacement){
+                $out = $out.Replace($m.Value, [string]$replacement)
+                $changed = $true
+                break
+            }
+        }
+        if(!$changed){ break }
+    }
+    return $out
+}
+
+function Get-LainStatPlaceholdersHelp {
+    return @(
+        'Environment: {env:USERNAME}, %USERPROFILE%, $env:Path',
+        'User/PC:     {user} {host} {domain} {profile} {home} {temp}',
+        'System:      {os} {osversion} {build} {cpu} {threads} {ram} {freeram}',
+        'More:        {uptime} {battery} {git} {arch} {psversion} {shell}',
+        'Date/time:   {date:yyyy-MM-dd} {time:HH:mm} {datetime:yyyy-MM-dd HH:mm}',
+        'Disk:        {disk:C}  or  {disk:D}',
+        'Weather:     {weather}',
+        'Custom:      {cmd:(Get-Process).Count}  {cmd:(Get-Date).ToString("HH:mm")}'
+    )
+}
+
 function Get-LainBuiltinFonts {
     return @('Monocraft, Wired Pixel','Wired Pixel','Cascadia Code','Cascadia Mono','Consolas')
 }

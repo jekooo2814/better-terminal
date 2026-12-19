@@ -71,7 +71,7 @@ if($statPairs.Count -eq 0){ $statPairs = $autoFields }
 $statsLines = @()
 foreach($pair in $statPairs){
     $label = ([string]$pair[0]).PadRight(9)
-    $value = ([string]$pair[1]).Replace('{shell}', 'PowerShell / CMD')
+    $value = Resolve-LainStatValue $Root (([string]$pair[1]).Replace('{shell}', 'PowerShell / CMD'))
     $statsLines += (fg $p.CardLabel) + ('  ' + $label) + (fg $p.CardText) + $value + $reset
 }
 [IO.File]::WriteAllLines((Join-Path $Root 'stats.ans'), [string[]]$statsLines, $utf8)
@@ -86,7 +86,7 @@ foreach($shell in 'CMD','PowerShell'){
         foreach($pair in $statPairs){
             if($i -ge 12){ break }
             $label = ([string]$pair[0]).PadRight(9)
-            $value = ([string]$pair[1]).Replace('{shell}', $shell)
+            $value = Resolve-LainStatValue $Root (([string]$pair[1]).Replace('{shell}', $shell))
             $info[$i++] = (fg $p.CardLabel) + $label + (fg $p.CardText) + $value
         }
     }

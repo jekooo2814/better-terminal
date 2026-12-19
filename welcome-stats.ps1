@@ -124,7 +124,7 @@ function Show-StatsMenu {
         }
     }
     $statsCount = $script:Pairs.Count
-    $subtitle = 'Edit stats with arrow keys and Enter. Changes are live.  ' + $statsCount + '/8 card lines'
+    $subtitle = 'Arrow keys + Enter. Supports {env:NAME}, %VAR%, {date:HH:mm}, {disk:C}, {weather}, {cmd:...}.  ' + $statsCount + '/8 card lines'
     $scrollInfo = 'rows ' + ([Math]::Min($script:Top + 1, $rows.Count)) + '-' + [Math]::Min($end, $rows.Count) + ' / ' + $rows.Count
     Show-BtTuiBox -Title 'Better Terminal  -  Welcome Stats' -Subtitle $subtitle -Content $content.ToArray() -Help 'Up/Down move   Enter edit   PgUp/PgDn   Esc back' -Message $script:Message -Accent $script:Accent -Fg $script:Fg -ScrollInfo $scrollInfo
 }
@@ -279,10 +279,10 @@ try {
                 $script:Message = 'The card shows up to 8 stats. Delete a stat first.'
                 continue
             }
-            $label = Read-BtInputLine -Title 'Add stat label' -Hint 'Example: GPU, GPU Memory, Distro, Weather, Uptime' -Help 'Type a label and press Enter' -Accent $script:Accent -Fg $script:Fg
+            $label = Read-BtInputLine -Title 'Add stat label' -Hint 'Example: GPU, Uptime, User, Free RAM, Weather' -Help 'Type a label and press Enter' -Accent $script:Accent -Fg $script:Fg
             $label = ([string]$label).Trim()
             if(!$label){ continue }
-            $value = Read-BtInputLine -Title ('Add value for ' + $label) -Hint ('Example: ' + $label + ' value') -Help 'Type the value and press Enter' -Accent $script:Accent -Fg $script:Fg
+            $value = Read-BtInputLine -Title ('Add value for ' + $label) -Hint 'Plain text or variables: {env:USERNAME} {cpu} {ram} {date:HH:mm} {disk:C} {weather} {cmd:...}' -Help 'Type the value and press Enter' -Accent $script:Accent -Fg $script:Fg
             $value = ([string]$value).Trim()
             if(!$value){ $value = ' ' }
             $script:Pairs = @($script:Pairs) + @([pscustomobject]@{ Label=$label; Value=$value })

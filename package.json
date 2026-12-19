@@ -1,6 +1,6 @@
 {
   "name": "better-terminal",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Better Terminal: customizable themes, welcome widgets, ASCII art, stats, backgrounds and prompts for Windows Terminal and WezTerm.",
   "license": "MIT",
   "author": "jekooo2814",
@@ -41,6 +41,8 @@
     "welcome-stats.ps1",
     "font-picker.ps1",
     "tui.ps1",
+    "omp-settings.ps1",
+    "widgets.ps1",
     "wezterm.lua",
     "themes.json",
     "config.default.json",
