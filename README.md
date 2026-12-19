@@ -7,24 +7,24 @@ A theme, TUI control center and personalization pack for **Windows Terminal** an
 Anyone with Node.js 18+ on Windows can install or update everything with one command:
 
 ```powershell
-npx better-terminal
+npx better-terminal-cli
 ```
 
 It opens the TUI selector on existing installs and installs automatically on a new PC. Other CLI shortcuts:
 
 ```powershell
-npx better-terminal theme            # theme picker
-npx better-terminal theme Sakura     # switch theme by name
-npx better-terminal customize        # full personalization menu
-npx better-terminal art <file|url>      # welcome media: file, image, or URL
-npx better-terminal stats               # welcome system stats editor
-npx better-terminal widgets             # weather and custom command widgets
-npx better-terminal omp                 # Oh My Posh prompt settings
-npx better-terminal font <file|url>     # install a custom font
-npx better-terminal wallpaper <file>     # background image/GIF/video (Explorer picker in app)
-npx better-terminal show                 # print current config
-npx better-terminal reset                # restore defaults
-npx better-terminal doctor               # show install and config locations
+npx better-terminal-cli theme            # theme picker
+npx better-terminal-cli theme Sakura     # switch theme by name
+npx better-terminal-cli customize        # full personalization menu
+npx better-terminal-cli art <file|url>      # welcome media: file, image, or URL
+npx better-terminal-cli stats               # welcome system stats editor
+npx better-terminal-cli widgets             # weather and custom command widgets
+npx better-terminal-cli omp                 # Oh My Posh prompt settings
+npx better-terminal-cli font <file|url>     # install a custom font
+npx better-terminal-cli wallpaper <file>     # background image/GIF/video (Explorer picker in app)
+npx better-terminal-cli show                 # print current config
+npx better-terminal-cli reset                # restore defaults
+npx better-terminal-cli doctor               # show install and config locations
 ```
 
 Releases are tagged on GitHub (`v1.0.0`, `v1.1.0`, `v1.2.0`) with a downloadable `better-terminal.tgz` asset on the latest release.
@@ -55,7 +55,7 @@ Run `better-terminal` in PowerShell or Command Prompt for an arrow-key menu that
 better-terminal
 ```
 
-The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, custom font installer (file/URL), welcome media (ASCII, URL or image), welcome stats editor, background image/GIF/video picker, config viewer, installer/updater, reset and doctor. `npx better-terminal` opens the same selector after the first install.
+The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, custom font installer (file/URL), welcome media (ASCII, URL or image), welcome stats editor, background image/GIF/video picker, config viewer, installer/updater, reset and doctor. `npx better-terminal-cli` opens the same selector after the first install.
 
 ## Themes
 
@@ -144,8 +144,8 @@ Unknown or malformed variables are left visible in the output. All placeholders 
 The font is copied to `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, registered for your user, activated immediately, detected by family name, and synced to Windows Terminal, WezTerm, the welcome card and the TUI. From the CLI:
 
 ```powershell
-npx better-terminal font .\MyFont.ttf
-npx better-terminal font https://example.com/MyFont.ttf
+npx better-terminal-cli font .\MyFont.ttf
+npx better-terminal-cli font https://example.com/MyFont.ttf
 ```
 
 Settings live in `%LOCALAPPDATA%\BetterTerminal\config.json` and are separate from the repository. You can edit that file directly if you prefer.
@@ -158,11 +158,11 @@ Time and date live in the Oh My Posh prompt, not in the welcome screen. Toggle t
 
 ### Oh My Posh settings menu
 
-A dedicated TUI is available from `better-terminal` → **Oh My Posh settings**, `tcustomice` → **Oh My Posh settings**, or `npx better-terminal omp`. It toggles and edits every prompt segment with arrow keys: engine on/off, username, Git branch, folder/path, folder style, time/date, time/date format and status. Changes regenerate `%LOCALAPPDATA%\BetterTerminal\omp.json`; reopen PowerShell/CMD to apply prompt engine changes.
+A dedicated TUI is available from `better-terminal` → **Oh My Posh settings**, `tcustomice` → **Oh My Posh settings**, or `npx better-terminal-cli omp`. It toggles and edits every prompt segment with arrow keys: engine on/off, username, Git branch, folder/path, folder style, time/date, time/date format and status. Changes regenerate `%LOCALAPPDATA%\BetterTerminal\omp.json`; reopen PowerShell/CMD to apply prompt engine changes.
 
 ### Widgets: weather and custom commands
 
-`better-terminal` → **Widgets (weather, custom command)**, `tcustomice` → **Welcome: widgets**, or `npx better-terminal widgets` opens a TUI to:
+`better-terminal` → **Widgets (weather, custom command)**, `tcustomice` → **Welcome: widgets**, or `npx better-terminal-cli widgets` opens a TUI to:
 
 - Enable/disable the **Weather** widget (uses wttr.in, cache in `weather.txt`).
 - Set weather location to a city or `AUTO` for IP-based location.
@@ -175,7 +175,7 @@ Widgets are stored as dynamic lines in `stats.txt`: `Weather={weather}` and `Lab
 
 ### Lightweight design
 
-Better Terminal does not run a background process or daemon. The installed runtime is native PowerShell and Clink Lua, the welcome screen is pre-rendered ANSI text, and the prompt caches the Git executable path and skips launching Git outside repositories. Oh My Posh uses the portable single executable; Node.js is only used transiently when you run `npx better-terminal` and exits immediately after launching the PowerShell installer or menu. If you want the Rust-based terminal host as well, install WezTerm (`winget install wez.wezterm`); the same theme and settings are synced to it automatically.
+Better Terminal does not run a background process or daemon. The installed runtime is native PowerShell and Clink Lua, the welcome screen is pre-rendered ANSI text, and the prompt caches the Git executable path and skips launching Git outside repositories. Oh My Posh uses the portable single executable; Node.js is only used transiently when you run `npx better-terminal-cli` and exits immediately after launching the PowerShell installer or menu. If you want the Rust-based terminal host as well, install WezTerm (`winget install wez.wezterm`); the same theme and settings are synced to it automatically.
 
 ### Welcome screen, ASCII art, URLs and images
 

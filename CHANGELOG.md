@@ -2,7 +2,7 @@
 
 All notable changes to Better Terminal are documented here.
 
-## v1.2.0
+## v1.2.1`n`n- Renamed npm package to `better-terminal-cli` because npm rejects `better-terminal` as too similar to the existing `better_terminal` package.`n- Updated README, CLI help and contributing docs to use `npx better-terminal-cli` (installed shell command remains `better-terminal`).`n- Normalized repository URL in package.json.`n`n## v1.2.0
 
 - Added dedicated **Oh My Posh settings** TUI for prompt engine, segments, folder style and time/date format.
 - Added **Widgets** TUI: weather widget (wttr.in, city or AUTO location), refresh, custom PowerShell command widgets, remove and refresh controls.
@@ -14,7 +14,7 @@ All notable changes to Better Terminal are documented here.
 
 - Added interactive welcome stats editor (`stats.txt` with `Label=Value` lines, Notepad and in-terminal modes, automatic restore).
 - Added custom font installer from `.ttf/.otf/.ttc/.otc` file or direct URL with family detection and Windows Terminal/WezTerm/card sync.
-- Added `npx better-terminal stats` and `npx better-terminal font` commands.
+- Added `npx better-terminal-cli stats` and `npx better-terminal-cli font` commands.
 - Rebuilt menus as TUI with fixed headers/footers and scroll-safe rendering.
 
 ## v1.0.0

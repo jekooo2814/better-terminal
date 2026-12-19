@@ -1,13 +1,13 @@
 {
-  "name": "better-terminal",
-  "version": "1.2.0",
+  "name": "better-terminal-cli",
+  "version": "1.2.1",
   "description": "Better Terminal: customizable themes, welcome widgets, ASCII art, stats, backgrounds and prompts for Windows Terminal and WezTerm.",
   "license": "MIT",
   "author": "jekooo2814",
   "homepage": "https://github.com/jekooo2814/better-terminal",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jekooo2814/better-terminal.git"
+    "url": "git+https://github.com/jekooo2814/better-terminal.git"
   },
   "bugs": {
     "url": "https://github.com/jekooo2814/better-terminal/issues"

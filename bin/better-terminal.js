@@ -32,7 +32,7 @@ function installedScriptOrNull(name) {
 function installedScript(name) {
   const file = installedScriptOrNull(name);
   if (!file) {
-    fail('Better Terminal is not installed yet. Run: npx better-terminal');
+    fail('Better Terminal is not installed yet. Run: npx better-terminal-cli');
   }
   return file;
 }
@@ -60,22 +60,22 @@ function showHelp() {
   console.log(`better-terminal ${pkg.version}
 
 Usage:
-  npx better-terminal                 Open selector menu (installs if missing)
-  npx better-terminal install         Install or update Better Terminal
-  npx better-terminal menu            Open the control center selector
-  npx better-terminal theme [name]    Open theme picker or switch by name
-  npx better-terminal theme -List     List themes
-  npx better-terminal customize       Open the personalization menu
-  npx better-terminal show            Print the active config
-  npx better-terminal reset           Reset settings to defaults
-  npx better-terminal art <file|url>  Set custom ASCII/ANSI/image welcome media
-  npx better-terminal stats            Edit welcome system stats
-  npx better-terminal widgets          Weather and custom command widgets
-  npx better-terminal omp              Oh My Posh prompt settings
-  npx better-terminal font <file|url> Install a custom font
-  npx better-terminal wallpaper <file> Set custom background image
-  npx better-terminal doctor          Show install and config locations
-  npx better-terminal --version       Show version
+  npx better-terminal-cli                 Open selector menu (installs if missing)
+  npx better-terminal-cli install         Install or update Better Terminal
+  npx better-terminal-cli menu            Open the control center selector
+  npx better-terminal-cli theme [name]    Open theme picker or switch by name
+  npx better-terminal-cli theme -List     List themes
+  npx better-terminal-cli customize       Open the personalization menu
+  npx better-terminal-cli show            Print the active config
+  npx better-terminal-cli reset           Reset settings to defaults
+  npx better-terminal-cli art <file|url>  Set custom ASCII/ANSI/image welcome media
+  npx better-terminal-cli stats            Edit welcome system stats
+  npx better-terminal-cli widgets          Weather and custom command widgets
+  npx better-terminal-cli omp              Oh My Posh prompt settings
+  npx better-terminal-cli font <file|url> Install a custom font
+  npx better-terminal-cli wallpaper <file> Set custom background image
+  npx better-terminal-cli doctor          Show install and config locations
+  npx better-terminal-cli --version       Show version
 
 The installer sets up Windows Terminal, PowerShell, Command Prompt (Clink) and WezTerm.
 Config and backups live in %LOCALAPPDATA%\\BetterTerminal.
@@ -99,7 +99,7 @@ function showDoctor() {
 
 function setFileOption(script, flagName, value, label) {
   if (!value) {
-    fail('Usage: npx better-terminal ' + label + ' <file>');
+    fail('Usage: npx better-terminal-cli ' + label + ' <file>');
   }
   const absolute = path.resolve(process.cwd(), value);
   if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
@@ -165,7 +165,7 @@ switch (command) {
 
   case 'art':
     if (!args[1]) {
-      fail('Usage: npx better-terminal art <file|url>');
+      fail('Usage: npx better-terminal-cli art <file|url>');
     }
     if (/^https?:\/\//i.test(args[1])) {
       runPowerShell(installedScript('customize.ps1'), ['-ArtFile', args[1]]);
@@ -189,7 +189,7 @@ switch (command) {
 
   case 'font':
     if (!args[1]) {
-      fail('Usage: npx better-terminal font <file|url>');
+      fail('Usage: npx better-terminal-cli font <file|url>');
     }
     if (/^https?:\/\//i.test(args[1])) {
       runPowerShell(installedScript('customize.ps1'), ['-FontSource', args[1]]);

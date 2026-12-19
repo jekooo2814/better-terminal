@@ -1,6 +1,6 @@
 # Contributing to Better Terminal
 
-Thanks for helping improve Better Terminal. It is a Windows-focused PowerShell + Clink Lua + WezTerm project distributed through npm (`npx better-terminal`).
+Thanks for helping improve Better Terminal. It is a Windows-focused PowerShell + Clink Lua + WezTerm project distributed through npm (`npx better-terminal-cli`).
 
 ## Ways to help
 
@@ -25,7 +25,7 @@ Useful commands:
 better-terminal        # TUI control center
 tcustomice              # full settings TUI
 ttheme                  # theme picker
-npx better-terminal doctor
+npx better-terminal-cli doctor
 ```
 
 Runtime files live under `%LOCALAPPDATA%\BetterTerminal`; the installer migrates old `%LOCALAPPDATA%\LainTerminal` folders.
