@@ -7,11 +7,13 @@
 
   Windows Terminal keys
   Ctrl+Alt+F     Toggle focus mode (title bar and tabs)
-  Ctrl+Shift+T   New tab
+  Ctrl+Shift+T   New tab (Ctrl+T also works)
   Ctrl+Tab       Next tab
   Ctrl+Shift+W   Close tab
   Alt+Space, M   Move window with arrow keys, Enter to finish
   Win+Arrows     Snap / maximize; Win+Shift+Arrows moves to another monitor
+  Drag title bar / corners to move and resize the window
 
-  Welcome widgets: use tcustomice to toggle Lain card, stats, clock, date
-  and custom ASCII/ANSI art file.
+  Welcome media: better-terminal -> Welcome media (paste ASCII from clipboard,
+  multiline ASCII, file/image, URL). Background picker: better-terminal ->
+  Background image / GIF / video. Time & date: Oh My Posh prompt (tcustomice).

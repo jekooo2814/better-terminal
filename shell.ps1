@@ -126,3 +126,30 @@ function global:prompt {
     Write-Host $line -NoNewline
     ' '
 }
+
+# Oh My Posh prompt engine (falls back to the built-in prompt when unavailable or disabled).
+$ompRoot = Join-Path $env:LOCALAPPDATA 'LainTerminal'
+$ompActive = $false
+$paletteFile = Join-Path $ompRoot 'palette.ps1'
+if(Test-Path -LiteralPath $paletteFile){
+    . $paletteFile
+    if($LainOptions -and $LainOptions.UseOhMyPosh -and $LainOptions.OhMyPoshExe -and (Test-Path -LiteralPath ([string]$LainOptions.OhMyPoshExe))){
+        $ompConfig = Join-Path $ompRoot 'omp.json'
+        if(Test-Path -LiteralPath $ompConfig){
+            try {
+                $ompDir = Split-Path -Parent ([string]$LainOptions.OhMyPoshExe)
+                if($ompDir -and (($env:Path -split ';') -notcontains $ompDir)){ $env:Path = $ompDir + ';' + $env:Path }
+                $ompInit = & ([string]$LainOptions.OhMyPoshExe) init pwsh --config $ompConfig 2>$null | Out-String
+                if($ompInit){
+                    Invoke-Expression $ompInit
+                    $ompActive = $true
+                }
+            } catch {}
+        }
+    }
+}
+if($ompActive){
+    if(!$global:LainShown -and ![Console]::IsOutputRedirected){
+        & (Join-Path $ompRoot 'banner.ps1')
+    }
+}

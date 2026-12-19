@@ -122,3 +122,4 @@ if($isUpdate){
 Write-Host 'Type "ttheme" to pick a theme or "tcustomice" to personalize everything.'
 Write-Host 'Ctrl+Alt+F toggles focus mode (frame and tabs).'
 if($wezInstalled){ Write-Host 'WezTerm compatibility config installed.' }
+if(Test-Path -LiteralPath (Join-Path $d 'omp.json')){ Write-Host 'Oh My Posh prompt configured.' }

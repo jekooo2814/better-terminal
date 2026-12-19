@@ -9,36 +9,21 @@ if([Console]::IsInputRedirected -or [Console]::IsOutputRedirected){
     return
 }
 
-function Get-HubWezTermExe {
-    $cmd = Get-Command wezterm.exe -ErrorAction SilentlyContinue
-    if($cmd -and (Test-Path -LiteralPath $cmd.Source)){ return $cmd.Source }
-    $candidates = @(
-        'C:\Program Files\WezTerm\wezterm.exe',
-        (Join-Path $env:LOCALAPPDATA 'Programs\WezTerm\wezterm.exe'),
-        (Join-Path ${env:ProgramFiles(x86)} 'WezTerm\wezterm.exe')
-    )
-    foreach($candidate in $candidates){
-        if($candidate -and (Test-Path -LiteralPath $candidate)){ return $candidate }
-    }
-    return $null
-}
-
 function Get-HubItems {
-    param($Config, $Theme, [string]$WezExe)
+    param($Config, $Theme)
     $artValue = 'Not set'
-    if($Config.shell.welcomeArtFile){ $artValue = 'Set: ' + [IO.Path]::GetFileName([string]$Config.shell.welcomeArtFile) }
+    if($Config.shell.welcomeArtFile){ $artValue = 'Custom: ' + [IO.Path]::GetFileName([string]$Config.shell.welcomeArtFile) }
+    elseif($Config.shell.PSObject.Properties.Name -contains 'welcomeText' -and $Config.shell.welcomeText){ $artValue = 'Inline ASCII text' }
+    if($Config.shell.welcomeText -and ([string]$Config.shell.welcomeText).Length -gt 0){ $artValue = 'Inline ASCII text' }
     $wallValue = 'Default cherry grove'
     if($Config.terminal.wallpaperPath){ $wallValue = 'Custom: ' + [IO.Path]::GetFileName([string]$Config.terminal.wallpaperPath) }
     if(!$Config.terminal.wallpaper){ $wallValue = 'Disabled' }
-    $wezValue = 'Not installed - winget install wez.wezterm'
-    if($WezExe){ $wezValue = 'Launch WezTerm' }
     return @(
         [pscustomobject]@{ Key='theme'; Label='Theme picker'; Value=('Current: ' + [string]$Theme.name) },
         [pscustomobject]@{ Key='customize'; Label='Personalize everything'; Value='Fonts, window, opacity, wallpaper, prompt, widgets' },
-        [pscustomobject]@{ Key='art'; Label='Custom welcome ASCII/ANSI art'; Value=$artValue },
-        [pscustomobject]@{ Key='wallpaper'; Label='Custom background image'; Value=$wallValue },
+        [pscustomobject]@{ Key='art'; Label='Welcome media (ASCII, URL, image)'; Value=$artValue },
+        [pscustomobject]@{ Key='wallpaper'; Label='Background image / GIF / video'; Value=$wallValue },
         [pscustomobject]@{ Key='show'; Label='Show current config'; Value='JSON' },
-        [pscustomobject]@{ Key='wezterm'; Label='WezTerm'; Value=$wezValue },
         [pscustomobject]@{ Key='update'; Label='Install / Update Better Terminal'; Value='Keeps your config' },
         [pscustomobject]@{ Key='reset'; Label='Reset to defaults'; Value='Restore default settings' },
         [pscustomobject]@{ Key='doctor'; Label='Doctor / paths'; Value='Install and config locations' },
@@ -55,8 +40,7 @@ function Show-HubMenu {
     }
     $accent = ConvertTo-LainRgbString $theme.prompt.user
     $fg = ConvertTo-LainRgbString $theme.scheme.foreground
-    $wez = Get-HubWezTermExe
-    $script:HubItems = @(Get-HubItems $config $theme $wez)
+    $script:HubItems = @(Get-HubItems $config $theme)
     if($script:HubSelected -ge $script:HubItems.Count){ $script:HubSelected = 0 }
 
     [Console]::Clear()
@@ -187,42 +171,22 @@ try {
                 $script:HubMessage = 'Settings saved.'
             }
             'art' {
-                $current = [string](Get-LainConfig $Root).shell.welcomeArtFile
-                $value = Read-HubPath 'Custom welcome ASCII/ANSI art' 'Enter an ASCII, ANSI or text file. Relative paths are allowed.' $current
-                if($value){
-                    if(Test-Path -LiteralPath $value){
-                        & (Join-Path $Root 'customize.ps1') -ArtFile $value
-                        $script:HubMessage = 'Custom welcome art set.'
-                    } else {
-                        $script:HubMessage = 'File not found: ' + $value
-                    }
-                }
+                & (Join-Path $Root 'welcome-media.ps1')
+                $script:HubMessage = 'Welcome media updated.'
             }
             'wallpaper' {
-                $current = [string](Get-LainConfig $Root).terminal.wallpaperPath
-                $value = Read-HubPath 'Custom background image' 'Enter a PNG or JPG path. Relative paths are allowed.' $current
-                if($value){
-                    if(Test-Path -LiteralPath $value){
-                        & (Join-Path $Root 'customize.ps1') -WallpaperFile $value
-                        $script:HubMessage = 'Custom background image set.'
-                    } else {
-                        $script:HubMessage = 'File not found: ' + $value
-                    }
+                $file = Select-LainOpenFile 'Background image, GIF or video' 'Images, GIFs and videos (*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v|Images and GIFs (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp|Videos (*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v'
+                if($file){
+                    try {
+                        $cfg = Get-LainConfig $Root
+                        Set-LainWallpaperFile $Root $cfg $file | Out-Null
+                        $script:HubMessage = 'Background image set.'
+                    } catch { $script:HubMessage = 'Background error: ' + $_.Exception.Message }
                 }
             }
             'show' {
                 & (Join-Path $Root 'customize.ps1') -Show
                 Wait-HubKey
-            }
-            'wezterm' {
-                $wez = Get-HubWezTermExe
-                if($wez){
-                    Start-Process -FilePath $wez -ArgumentList 'start'
-                    $script:HubMessage = 'WezTerm launched.'
-                } else {
-                    $script:HubMessage = 'WezTerm is not installed. Run: winget install wez.wezterm'
-                    Wait-HubKey
-                }
             }
             'update' {
                 try {

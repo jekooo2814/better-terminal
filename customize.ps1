@@ -21,21 +21,33 @@ $script:Theme = Get-ActiveTheme
 
 if($WallpaperFile){
     $candidate = [Environment]::ExpandEnvironmentVariables($WallpaperFile.Trim().Trim('"'))
-    if(Test-Path -LiteralPath $candidate){
-        $script:Config.terminal.wallpaperPath = (Resolve-Path -LiteralPath $candidate).Path
-        Invoke-LainApply $script:Root $script:Config $script:Theme -SaveConfig
-        Write-Host ('Custom wallpaper set: ' + $script:Config.terminal.wallpaperPath)
+    if($candidate -and ![IO.Path]::IsPathRooted($candidate)){ $candidate = Join-Path (Get-Location).Path $candidate }
+    if($candidate -and (Test-Path -LiteralPath $candidate)){
+        try {
+            $target = Set-LainWallpaperFile $script:Root $script:Config $candidate
+            Write-Host ('Custom wallpaper set: ' + $target)
+        } catch { Write-Host ('Background error: ' + $_.Exception.Message) }
     } else {
         Write-Host ('File not found: ' + $candidate)
     }
     return
 }
 if($ArtFile){
-    $candidate = [Environment]::ExpandEnvironmentVariables($ArtFile.Trim().Trim('"'))
-    if(Test-Path -LiteralPath $candidate){
-        $script:Config.shell.welcomeArtFile = (Resolve-Path -LiteralPath $candidate).Path
-        Invoke-LainApply $script:Root $script:Config $script:Theme -SaveConfig
-        Write-Host ('Custom welcome art set: ' + $script:Config.shell.welcomeArtFile)
+    $candidate = $ArtFile.Trim().Trim('"')
+    if($candidate -match '^(?i)https?://'){
+        try {
+            Set-LainWelcomeSource $script:Root $script:Config $candidate
+            Write-Host ('Custom welcome media set from URL: ' + $candidate)
+        } catch { Write-Host ('Welcome media error: ' + $_.Exception.Message) }
+        return
+    }
+    $candidate = [Environment]::ExpandEnvironmentVariables($candidate)
+    if($candidate -and ![IO.Path]::IsPathRooted($candidate)){ $candidate = Join-Path (Get-Location).Path $candidate }
+    if($candidate -and (Test-Path -LiteralPath $candidate)){
+        try {
+            Set-LainWelcomeSource $script:Root $script:Config $candidate
+            Write-Host ('Custom welcome media set: ' + $candidate)
+        } catch { Write-Host ('Welcome media error: ' + $_.Exception.Message) }
     } else {
         Write-Host ('File not found: ' + $candidate)
     }
@@ -84,15 +96,15 @@ $script:Rows = @(
     [pscustomobject]@{ Kind='item'; Key='showBanner'; Label='Welcome banner'; Scope='welcome'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='welcomeShowLain'; Label='Welcome: Lain card'; Scope='welcome'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='welcomeShowStats'; Label='Welcome: system stats'; Scope='welcome'; Type='bool' },
-    [pscustomobject]@{ Kind='item'; Key='welcomeShowClock'; Label='Welcome: clock'; Scope='welcome'; Type='bool' },
-    [pscustomobject]@{ Kind='item'; Key='welcomeShowDate'; Label='Welcome: date'; Scope='welcome'; Type='bool' },
-    [pscustomobject]@{ Kind='item'; Key='welcomeArtFile'; Label='Welcome: custom art'; Scope='welcome'; Type='text' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeArtFile'; Label='Welcome: ASCII/URL/image'; Scope='welcome'; Type='text' },
     [pscustomobject]@{ Kind='header'; Text='Shell prompt' },
+    [pscustomobject]@{ Kind='item'; Key='useOhMyPosh'; Label='Prompt engine: Oh My Posh'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='showUser'; Label='Prompt: user'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='showBranch'; Label='Prompt: Git branch'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='showPath'; Label='Prompt: folder'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='pathStyle'; Label='Prompt: folder style'; Scope='prompt'; Type='cycle' },
-    [pscustomobject]@{ Kind='item'; Key='showClock'; Label='Prompt: clock'; Scope='prompt'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='showClock'; Label='Prompt: time & date'; Scope='prompt'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='timeFormat'; Label='Time/date format'; Scope='prompt'; Type='text' },
     [pscustomobject]@{ Kind='item'; Key='showStatus'; Label='Prompt: status ($ / $!)'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='header'; Text='Maintenance' },
     [pscustomobject]@{ Kind='item'; Key='reset'; Label='Reset to defaults'; Scope='action'; Type='action' }
@@ -150,12 +162,22 @@ function Get-LainDisplayValue {
         'showBanner' { return (Format-LainBool $s.showBanner) }
         'welcomeShowLain' { return (Format-LainBool $s.welcomeShowLain) }
         'welcomeShowStats' { return (Format-LainBool $s.welcomeShowStats) }
-        'welcomeShowClock' { return (Format-LainBool $s.welcomeShowClock) }
-        'welcomeShowDate' { return (Format-LainBool $s.welcomeShowDate) }
         'welcomeArtFile' {
-            if($s.welcomeArtFile){ return ('Custom: ' + [IO.Path]::GetFileName([string]$s.welcomeArtFile)) }
+            $inline = ''
+            if($s.PSObject.Properties.Name -contains 'welcomeText' -and $s.welcomeText){ $inline = [string]$s.welcomeText }
+            if($inline){
+                $lines = ($inline -split "`r?`n").Count
+                return ('Inline text (' + $lines + ' lines)')
+            }
+            if($s.welcomeArtFile){
+                $raw = [string]$s.welcomeArtFile
+                if($raw -match '^(?i)https?://'){ return ('URL: ' + $raw) }
+                return ('File: ' + [IO.Path]::GetFileName($raw))
+            }
             return 'None'
         }
+        'useOhMyPosh' { return (Format-LainBool $p.useOhMyPosh) }
+        'timeFormat' { return [string]$p.timeFormat }
         'showUser' { return (Format-LainBool $p.showUser) }
         'showBranch' { return (Format-LainBool $p.showBranch) }
         'showPath' { return (Format-LainBool $p.showPath) }
@@ -366,19 +388,20 @@ function Adjust-LainItem {
             $s.welcomeShowStats = -not [bool]$s.welcomeShowStats
             Invoke-LainApplyChange 'welcome'
         }
-        'welcomeShowClock' {
-            $s.welcomeShowClock = -not [bool]$s.welcomeShowClock
-            Invoke-LainApplyChange 'welcome'
-        }
-        'welcomeShowDate' {
-            $s.welcomeShowDate = -not [bool]$s.welcomeShowDate
-            Invoke-LainApplyChange 'welcome'
-        }
         'welcomeArtFile' {
-            if($Direction -lt 0 -and $s.welcomeArtFile){
-                $s.welcomeArtFile = ''
-                Invoke-LainApplyChange 'welcome'
-                $script:Message = 'Custom welcome art cleared.'
+            if($Direction -lt 0){ Clear-LainWelcomeMedia $script:Root $script:Config; $script:Message = 'Custom welcome media cleared.' }
+        }
+        'useOhMyPosh' {
+            $p.useOhMyPosh = -not [bool]$p.useOhMyPosh
+            Invoke-LainApplyChange 'prompt'
+        }
+        'timeFormat' {
+            $value = Read-LainTimeFormat ([string]$p.timeFormat)
+            $value = ([string]$value).Trim()
+            if($value){
+                $p.timeFormat = $value
+                Invoke-LainApplyChange 'prompt'
+                $script:Message = 'Time/date format saved.'
             }
         }
         'showUser' {
@@ -409,82 +432,49 @@ function Adjust-LainItem {
     }
 }
 
-function Read-LainWallpaperPath {
+function Read-LainTimeFormat {
     param([string]$Current)
     $orig = $true
-    try {
-        $orig = [Console]::CursorVisible
-        [Console]::CursorVisible = $true
-    } catch {}
+    try { $orig = [Console]::CursorVisible; [Console]::CursorVisible = $true } catch {}
     Write-Host ''
-    Write-Host ('  ' + [char]27 + '[1mWallpaper image' + [char]27 + '[0m')
-    Write-Host '  Enter a PNG or JPG path, or leave empty for the default wallpaper.'
+    Write-Host ('  ' + [char]27 + '[1mTime/date format (Oh My Posh)' + [char]27 + '[0m')
+    Write-Host '  Go date layout, for example: Mon 02 Jan 15:04   or   15:04   or   02 Jan 2006 15:04'
     if($Current){ Write-Host ('  Current: ' + $Current) }
-    $value = Read-Host '  Path'
+    $value = Read-Host '  Format'
     try { [Console]::CursorVisible = $orig } catch {}
-    $value = ([string]$value).Trim().Trim('"')
-    if($value){ $value = [Environment]::ExpandEnvironmentVariables($value) }
-    return $value
+    return ([string]$value).Trim()
 }
 
 function Invoke-LainWallpaperEdit {
-    $t = $script:Config.terminal
-    $value = Read-LainWallpaperPath ([string]$t.wallpaperPath)
-    if($value -eq ''){
-        if($t.wallpaperPath){
-            $t.wallpaperPath = ''
-            Invoke-LainApplyChange 'terminal'
-            $script:Message = 'Default wallpaper restored.'
+    $file = Select-LainOpenFile 'Background image, GIF or video' 'Images, GIFs and videos (*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v|Images and GIFs (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp|Videos (*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v'
+    if(!$file){ return }
+    try {
+        $target = Set-LainWallpaperFile $script:Root $script:Config $file
+        $script:Theme = Get-ActiveTheme
+        if($target -and ([IO.Path]::GetFileName($target) -eq 'wallpaper-video-frame.png')){
+            $script:Message = 'Video background uses an extracted frame (Wallpaper and GIFs are used directly).'
         } else {
-            $script:Message = ''
+            $script:Message = 'Custom background image set.'
         }
-        return
-    }
-    if(Test-Path -LiteralPath $value){
-        $t.wallpaperPath = $value
-        Invoke-LainApplyChange 'terminal'
-        $script:Message = 'Custom wallpaper set.'
-    } else {
-        $script:Message = ('File not found: ' + $value)
+    } catch {
+        $script:Message = ('Background error: ' + $_.Exception.Message)
     }
 }
 
 function Invoke-LainArtFileEdit {
-    $s = $script:Config.shell
-    $orig = $true
-    try {
-        $orig = [Console]::CursorVisible
-        [Console]::CursorVisible = $true
-    } catch {}
-    Write-Host ''
-    Write-Host ('  ' + [char]27 + '[1mCustom welcome art' + [char]27 + '[0m')
-    Write-Host '  Enter an ASCII/ANSI art or text file path (.txt, .ans, .figlet).'
-    Write-Host '  ANSI color codes are preserved. Leave empty to remove the custom art.'
-    if($s.welcomeArtFile){ Write-Host ('  Current: ' + $s.welcomeArtFile) }
-    $value = Read-Host '  Path'
-    try { [Console]::CursorVisible = $orig } catch {}
-    $value = ([string]$value).Trim().Trim('"')
-    if($value -eq ''){
-        if($s.welcomeArtFile){
-            $s.welcomeArtFile = ''
-            Invoke-LainApplyChange 'welcome'
-            $script:Message = 'Custom welcome art cleared.'
-        } else {
-            $script:Message = ''
-        }
-        return
-    }
-    $candidate = [Environment]::ExpandEnvironmentVariables($value)
-    if(![IO.Path]::IsPathRooted($candidate)){
-        $candidate = Join-Path (Get-Location).Path $candidate
-    }
-    if(Test-Path -LiteralPath $candidate){
-        $resolved = (Resolve-Path -LiteralPath $candidate).Path
-        $s.welcomeArtFile = $resolved
-        Invoke-LainApplyChange 'welcome'
-        $script:Message = 'Custom welcome art set.'
-    } else {
-        $script:Message = ('File not found: ' + $value)
+    & (Join-Path $script:Root 'welcome-media.ps1')
+    $script:Config = Get-LainConfig $script:Root
+    $script:Theme = Get-ActiveTheme
+    $script:Message = 'Welcome media updated.'
+}
+
+function Invoke-LainTimeFormatEdit {
+    $p = $script:Config.prompt
+    $value = Read-LainTimeFormat ([string]$p.timeFormat)
+    if($value){
+        $p.timeFormat = $value
+        Invoke-LainApplyChange 'prompt'
+        $script:Message = 'Time/date format saved.'
     }
 }
 
@@ -523,6 +513,10 @@ try {
                 if($row.Key -eq 'wallpaperPath'){ Invoke-LainWallpaperEdit } else { Invoke-LainArtFileEdit }
                 continue
             }
+            if($row.Key -eq 'timeFormat'){
+                if($dir -gt 0){ Invoke-LainTimeFormatEdit }
+                continue
+            }
             Adjust-LainItem $row $dir
             if($row.Key -ne 'wallpaperPath' -and $row.Key -ne 'welcomeArtFile'){ $script:Message = '' }
             continue
@@ -541,6 +535,10 @@ try {
             }
             if($row.Key -eq 'welcomeArtFile'){
                 Invoke-LainArtFileEdit
+                continue
+            }
+            if($row.Key -eq 'timeFormat'){
+                Invoke-LainTimeFormatEdit
                 continue
             }
             if($row.Key -eq 'reset'){

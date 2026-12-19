@@ -10,4 +10,8 @@
 @doskey tcustomize=powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0customize.ps1" $*
 @doskey better-terminal=powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0better-terminal.ps1" $*
 @cls
+@set "PATH=%LOCALAPPDATA%\Programs\oh-my-posh\bin;%PATH%"
+@set "OMP=%LOCALAPPDATA%\Programs\oh-my-posh\bin\oh-my-posh.exe"
+@if not exist "%OMP%" set "OMP=oh-my-posh.exe"
+@if exist "%~dp0omp.json" "%OMP%" init cmd --config "%~dp0omp.json" > "%~dp0profile\omp_session.lua" 2>nul
 @"%~dp0clink\clink_x64.exe" inject --quiet --nolog --profile "%~dp0profile" --scripts "%~dp0scripts"

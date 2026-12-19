@@ -37,6 +37,7 @@
     "theme.ps1",
     "customize.ps1",
     "better-terminal.ps1",
+    "welcome-media.ps1",
     "wezterm.lua",
     "themes.json",
     "config.default.json",

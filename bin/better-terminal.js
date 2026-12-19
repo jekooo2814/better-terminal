@@ -68,7 +68,7 @@ Usage:
   npx better-terminal customize       Open the personalization menu
   npx better-terminal show            Print the active config
   npx better-terminal reset           Reset settings to defaults
-  npx better-terminal art <file>      Set custom ASCII/ANSI welcome art
+  npx better-terminal art <file|url>  Set custom ASCII/ANSI/image welcome media
   npx better-terminal wallpaper <file> Set custom background image
   npx better-terminal doctor          Show install and config locations
   npx better-terminal --version       Show version
@@ -160,7 +160,14 @@ switch (command) {
     break;
 
   case 'art':
-    setFileOption(installedScript('customize.ps1'), '-ArtFile', args[1], 'art');
+    if (!args[1]) {
+      fail('Usage: npx better-terminal art <file|url>');
+    }
+    if (/^https?:\/\//i.test(args[1])) {
+      runPowerShell(installedScript('customize.ps1'), ['-ArtFile', args[1]]);
+    } else {
+      setFileOption(installedScript('customize.ps1'), '-ArtFile', args[1], 'art');
+    }
     break;
 
   case 'wallpaper':

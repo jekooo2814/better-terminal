@@ -16,8 +16,8 @@ Other CLI shortcuts:
 npx better-terminal theme            # theme picker
 npx better-terminal theme Sakura     # switch theme by name
 npx better-terminal customize        # full personalization menu
-npx better-terminal art .\art.txt    # set custom ASCII/ANSI welcome art
-npx better-terminal wallpaper .\bg.png # set custom background image
+npx better-terminal art <file|url>      # welcome media: file, image, or URL
+npx better-terminal wallpaper <file>     # background image/GIF/video (Explorer picker in app)
 npx better-terminal show             # print current config
 npx better-terminal reset            # restore defaults
 npx better-terminal doctor           # show install and config locations
@@ -49,7 +49,7 @@ Run `better-terminal` in PowerShell or Command Prompt for an arrow-key menu that
 better-terminal
 ```
 
-The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, custom ASCII/ANSI art, custom background image, config viewer, WezTerm launcher, installer/updater, reset and doctor. `npx better-terminal` opens the same selector after the first install.
+The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, welcome media (ASCII, URL or image), background image/GIF/video picker, config viewer, installer/updater, reset and doctor. `npx better-terminal` opens the same selector after the first install.
 
 ## Themes
 
@@ -91,50 +91,58 @@ tcustomice -Reset   # restore every option to defaults
 Use Up/Down to select, Left/Right to change, Enter to edit or toggle, and Esc to save and close. Everything is saved in `%LOCALAPPDATA%\LainTerminal\config.json` and mirrored into both Windows Terminal and WezTerm when supported. The menu includes:
 
 - **Appearance**: theme, font family, font size, cursor shape and padding presets.
-- **Window**: launch mode (`Window`, `Focus (no tabs)`, `Maximized`, `Maximized focus`, `Fullscreen`), tab visibility, window opacity, wallpaper on/off, custom wallpaper image path, wallpaper opacity, acrylic transparency, scrollbar visibility, initial window size, always on top, animations, copy on select and focus follows mouse.
-- **Welcome screen**: welcome banner on/off, Lain card on/off, system stats on/off, clock widget on/off, date widget on/off and custom ASCII/ANSI art file.
-- **Shell prompt**: username segment, Git branch segment, folder segment, folder style (folder name or full path), prompt clock segment and status segment.
+- **Window**: launch mode (`Window`, `Focus (no tabs)`, `Maximized`, `Maximized focus`, `Fullscreen`), tab visibility, window opacity, wallpaper on/off, wallpaper image/GIF/video via the Explorer picker, wallpaper opacity, acrylic transparency, scrollbar visibility, initial window size, always on top, animations, copy on select and focus follows mouse.
+- **Welcome screen**: welcome banner on/off, Lain card on/off, system stats on/off and welcome media (ASCII text, URL or image).
+- **Shell prompt**: Oh My Posh engine on/off, username segment, Git branch segment, folder segment, folder style (folder name or full path), time/date segment, time/date format and status segment.
 - **Maintenance**: reset all settings to defaults.
 
 Settings live in `%LOCALAPPDATA%\LainTerminal\config.json` and are separate from the repository. You can edit that file directly if you prefer.
 
+### Oh My Posh prompt
+
+Oh My Posh is installed automatically by the installer as a pinned portable build in `%LOCALAPPDATA%\Programs\oh-my-posh\bin\oh-my-posh.exe` (faster than the MSIX alias), with the official installer/winget as fallback. The active theme is converted into `%LOCALAPPDATA%\LainTerminal\omp.json`, including user, Git branch, folder/path, **time & date** and status segments. PowerShell loads it through `shell.ps1`; Command Prompt loads it through Clink and `startup.cmd`.
+
+Time and date live in the Oh My Posh prompt, not in the welcome screen. Toggle them with **Prompt: time & date** and change the Go date layout with **Time/date format** in `tcustomice` (default `Mon 02 Jan 15:04` displays something like `Sat 19 Dec 16:39`). Theme changes regenerate `omp.json` and keep colors in sync. Set **Prompt engine: Oh My Posh** to Off to fall back to the built-in prompt. Reopen PowerShell/CMD after switching the prompt engine.
+
 ### Lightweight design
 
-Better Terminal does not run a background process or daemon. The installed runtime is native PowerShell and Clink Lua, the welcome screen is pre-rendered ANSI text and two optional lines for clock/date, and the prompt caches the Git executable path and skips launching Git outside repositories. Node.js is only used transiently when you run `npx better-terminal`; it exits immediately after launching the PowerShell installer or menu. If you want the Rust-based terminal host as well, install WezTerm (`winget install wez.wezterm`); the same theme and settings are synced to it automatically.
+Better Terminal does not run a background process or daemon. The installed runtime is native PowerShell and Clink Lua, the welcome screen is pre-rendered ANSI text, and the prompt caches the Git executable path and skips launching Git outside repositories. Oh My Posh uses the portable single executable; Node.js is only used transiently when you run `npx better-terminal` and exits immediately after launching the PowerShell installer or menu. If you want the Rust-based terminal host as well, install WezTerm (`winget install wez.wezterm`); the same theme and settings are synced to it automatically.
 
-### Welcome screen, ASCII art and widgets
+### Welcome screen, ASCII art, URLs and images
 
-The welcome screen appears at the start of a new PowerShell or Command Prompt session on windows of at least 74 columns and 23 rows. It supports these widgets independently:
+The welcome screen appears at the start of a new PowerShell or Command Prompt session on windows of at least 74 columns and 23 rows. It supports:
 
 - **Lain card**: pixel-art portrait with username, OS, build, shell, Git, font, CPU, threads and RAM.
 - **System stats**: if the Lain card is off, stats are shown as a standalone block.
-- **Clock**: current local time.
-- **Date**: current date.
-- **Custom art**: any text, ASCII art or ANSI-colored file shown at the top of the welcome screen.
+- **Custom welcome media**: any of the following, shown at the top of the welcome screen and cached as ANSI/text in `%LOCALAPPDATA%\LainTerminal\welcome.ans`:
+  - Paste ASCII/ANSI text directly from your clipboard (**Welcome media → Paste from clipboard**).
+  - Type or paste multiline ASCII/ANSI (**Welcome media → Multiline**, finish with `::END::`).
+  - Pick a `.txt`, `.ans` or image file with the Explorer dialog (**Welcome media → File**). PNG, JPG, GIF and BMP images are converted to truecolor ANSI half-block art that works in Windows Terminal and WezTerm.
+  - Load ASCII/ANSI text or an image from a URL (**Welcome media → URL**); it is downloaded once and cached.
+  - Clear it anytime (**Welcome media → Clear**).
 
-To add ASCII art or your own widget text, create a `.txt` or `.ans` file (for example with `figlet`, or paste art with ANSI colors from a generator) and select it with `tcustomice` → **Welcome: custom art** → Enter. The file content is printed as-is in both PowerShell and CMD. In `%LOCALAPPDATA%\LainTerminal\config.json` the keys are:
+Use `better-terminal` → **Welcome media (ASCII, URL, image)** or `tcustomice` → **Welcome: ASCII/URL/image**. The configuration keys are:
 
 ```json
 "shell": {
   "showBanner": true,
   "welcomeShowLain": true,
   "welcomeShowStats": true,
-  "welcomeShowClock": true,
-  "welcomeShowDate": true,
-  "welcomeArtFile": "C:\\path\\to\\art.txt"
+  "welcomeArtFile": "",
+  "welcomeText": ""
 }
 ```
 
-The prompt itself can also show widgets: username, Git branch, folder, full path or folder name, clock and status segment. Toggle them in `tcustomice` under **Shell prompt**. Prompt colors come from the active theme (or `themes.user.json`).
+`welcomeText` holds inline ASCII/ANSI; `welcomeArtFile` holds a file path or URL. You can also pass `tcustomice -ArtFile <path-or-url>` (and `better-terminal art <path-or-url>` with the npm CLI).
 
 ### Moving windows, tabs and focus mode
 
-The default Windows Terminal launch mode is **focus**: it opens without a title bar or tab row, and the scrollbar is hidden.
+The default Windows Terminal launch mode is **Window**, so the window can be moved and resized normally from the title bar and corners, and the scrollbar stays hidden.
 
-- **Show the frame/tabs**: press **Ctrl + Alt + F** to leave focus mode; press it again to hide everything.
-- **Move the window**: leave focus mode with **Ctrl + Alt + F**, then drag the title bar. You can also press **Alt + Space**, then **M**, use the arrow keys and press **Enter**. Windows snap shortcuts work too: **Win + Left/Right** snap, **Win + Up** maximizes, **Win + Shift + Left/Right** moves to another monitor.
-- **Create a new tab**: **Ctrl + Shift + T**. Switch tabs with **Ctrl + Tab** (or **Ctrl + Shift + Tab**); close a tab with **Ctrl + Shift + W**. Tabs created while in focus mode still exist; press **Ctrl + Alt + F** to reveal the tab row. To keep tabs visible whenever you leave focus mode, set **Show tabs** to **Always** in `tcustomice`.
-- **Restore/edit window**: choose another launch mode in `tcustomice` if you prefer a visible title bar and tabs on every start.
+- **Create a new tab**: **Ctrl + Shift + T** or **Ctrl + T**. Switch tabs with **Ctrl + Tab** / **Ctrl + Shift + Tab**; close a tab with **Ctrl + Shift + W**. With one tab open, the tab strip stays hidden to keep things clean; it appears automatically when you open a second tab (set **Show tabs** to **Always** in `tcustomice` to keep it visible).
+- **Move the window**: drag the title bar, or press **Alt + Space**, then **M**, use the arrow keys and press **Enter**. Windows snap shortcuts work too: **Win + Left/Right** snap, **Win + Up** maximizes, **Win + Shift + Left/Right** moves to another monitor.
+- **Resize the window**: drag any window edge or corner. For precise size, set **Window width** / **Window height** in `tcustomice`.
+- **Focus mode**: press **Ctrl + Alt + F** to hide the title bar and tabs for a clean screenshot/full-screen look; press it again to bring the frame and tabs back. Set **Launch mode** to `Focus (no tabs)` in `tcustomice` if you want focus mode on every start.
 
 ## WezTerm compatibility
 
@@ -170,15 +178,17 @@ In WezTerm, tabs use **Ctrl + Shift + T** and **Ctrl + Tab** / **Ctrl + Shift + 
 | `tcustomice` | Personalization menu (`tcustomize` also works) |
 | `better-terminal` | Control center selector menu |
 
-Both shells show the Git branch in repositories. The status segment shows `$` and switches to `$!` with the failure color when the last command fails. The welcome card appears next to Lain on windows of at least 74 columns and 23 rows. To refresh static card and stats data after changing hardware or Windows version, run `& "$env:LOCALAPPDATA\LainTerminal\card.ps1"`. Card data is stored outside the repository. Git shortcuts accept Git arguments.
+Both shells show the Git branch in repositories. The Oh My Posh prompt shows the time/date segment and the status segment switches to `$!` with the failure color when the last command fails. The welcome card appears next to Lain on windows of at least 74 columns and 23 rows. To refresh static card and stats data after changing hardware or Windows version, run `& "$env:LOCALAPPDATA\LainTerminal\card.ps1"`. Card data is stored outside the repository. Git shortcuts accept Git arguments.
 
 ## Wallpaper
 
-The installer downloads the [Minecraft cherry grove wallpaper by PLAICraft](https://plaicraft.ai/bg_cherry_grove_frame.png), verifies its SHA-256 and creates a blurred copy with `background.ps1`. The window uses 65% opacity and the blurred wallpaper uses 36% opacity by default. Drag the free area of the transparent top row when the frame is visible to move the window. Ctrl + Alt + F toggles focus mode.
+The installer downloads the [Minecraft cherry grove wallpaper by PLAICraft](https://plaicraft.ai/bg_cherry_grove_frame.png), verifies its SHA-256 and creates a blurred copy with `background.ps1`. The window uses 65% opacity and the blurred wallpaper uses 36% opacity by default.
+
+Choose any custom background with **better-terminal** → **Background image / GIF / video** or `tcustomice` → **Wallpaper image**: it opens Windows Explorer's file picker. PNG, JPG, GIF and BMP images and GIFs are used directly; videos (MP4, WebM, MOV, MKV, AVI) use an extracted high-resolution frame (via ffmpeg when installed, otherwise the Windows thumbnail handler). Background image, opacity and video-frame settings are synced to both Windows Terminal and WezTerm. Clear the custom image with Left Arrow on the **Wallpaper image** row in `tcustomice` to return to the default cherry grove.
 
 ## Roll back
 
-Backups of the original `settings.json`, PowerShell profiles and any existing WezTerm config are stored in `%LOCALAPPDATA%\LainTerminal\backup`. Compare the copies before restoring if you have made later edits. Remove the line that loads `LainTerminal\shell.ps1` from each PowerShell profile and delete the `AutoRun` value under `HKCU\Software\Microsoft\Command Processor` only if it points to `LainTerminal\startup.cmd` (or the legacy `inicio.cmd`). Restore `settings.json` into the Windows Terminal settings folder, remove `%USERPROFILE%\.config\wezterm\wezterm.lua` if it is the Better Terminal config, and delete `%LOCALAPPDATA%\LainTerminal`. Fonts can stay installed.
+Backups of the original `settings.json`, PowerShell profiles and any existing WezTerm config are stored in `%LOCALAPPDATA%\LainTerminal\backup`. Compare the copies before restoring if you have made later edits. Remove the line that loads `LainTerminal\shell.ps1` from each PowerShell profile and delete the `AutoRun` value under `HKCU\Software\Microsoft\Command Processor` only if it points to `LainTerminal\startup.cmd` (or the legacy `inicio.cmd`). Restore `settings.json` into the Windows Terminal settings folder, remove `%USERPROFILE%\.config\wezterm\wezterm.lua` if it is the Better Terminal config, and delete `%LOCALAPPDATA%\LainTerminal`. Fonts can stay installed; the portable Oh My Posh binary lives in `%LOCALAPPDATA%\Programs\oh-my-posh`.
 
 ## Fonts
 

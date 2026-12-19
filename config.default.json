@@ -1,7 +1,7 @@
 {
   "theme": "Lain Glass",
   "terminal": {
-    "launchMode": "focus",
+    "launchMode": "default",
     "showTabs": false,
     "opacity": 65,
     "wallpaper": true,
@@ -25,15 +25,16 @@
     "showBranch": true,
     "showPath": false,
     "pathStyle": "leaf",
-    "showClock": false,
-    "showStatus": true
+    "showClock": true,
+    "timeFormat": "Mon 02 Jan 15:04",
+    "showStatus": true,
+    "useOhMyPosh": true
   },
   "shell": {
     "showBanner": true,
     "welcomeShowLain": true,
     "welcomeShowStats": true,
-    "welcomeShowClock": true,
-    "welcomeShowDate": true,
-    "welcomeArtFile": ""
+    "welcomeArtFile": "",
+    "welcomeText": ""
   }
 }

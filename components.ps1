@@ -65,7 +65,7 @@ if(!$monoValue -or !(Test-Path -LiteralPath $mono)){
 $files = @(
     'portrait.txt','portrait2.txt','view1.ans','view2.ans','banner.ps1','help.txt',
     'shell.ps1','startup.cmd','macros.txt','lain.txt','card.ps1','themes.json',
-    'config.default.json','core.ps1','theme.ps1','customize.ps1','wezterm.lua','lain.lua',
+    'config.default.json','core.ps1','theme.ps1','customize.ps1','welcome-media.ps1','wezterm.lua','lain.lua',
     'better-terminal.ps1','install.ps1','components.ps1','background.ps1','WiredPixel.ttf',
     'OFL.txt','LICENSE'
 )
@@ -86,6 +86,38 @@ foreach($legacy in 'inicio.cmd','ayuda.txt','ficha.ps1'){
 }
 
 . (Join-Path $PSScriptRoot 'core.ps1')
+
+# Oh My Posh: pinned portable build (faster than MSIX activation on every prompt).
+$ompExeDir = Join-Path $env:LOCALAPPDATA 'Programs\oh-my-posh\bin'
+$ompExe = Join-Path $ompExeDir 'oh-my-posh.exe'
+$ompVersion = 'v33.4.2'
+$ompSha = '7b1b5ad40df59c2fe39eb87edb44b335f5d006634d521ad02d17886f585c4aa4'
+if(!(Test-Path -LiteralPath $ompExe)){
+    $tmpOmp = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + '.exe')
+    curl.exe -fsSL ('https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/' + $ompVersion + '/posh-windows-amd64.exe') -o $tmpOmp
+    if($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $tmpOmp) -and (Get-FileHash -LiteralPath $tmpOmp).Hash -ieq $ompSha.ToUpperInvariant()){
+        New-Item -ItemType Directory -Path $ompExeDir -Force | Out-Null
+        Move-Item -LiteralPath $tmpOmp -Destination $ompExe -Force
+    } else {
+        if(Test-Path -LiteralPath $tmpOmp){ Remove-Item -LiteralPath $tmpOmp -Force }
+        if(!(Get-LainOhMyPoshExe)){
+            $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+            if($winget){
+                & $winget.Source install --id JanDeDobbeleer.OhMyPosh -e --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null
+            }
+        }
+    }
+}
+if(Test-Path -LiteralPath $ompExe){
+    try {
+        $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+        if(!$userPath -or ($userPath -split ';' -notcontains $ompExeDir)){
+            $newPath = if($userPath){ $userPath.TrimEnd(';') + ';' + $ompExeDir } else { $ompExeDir }
+            [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+        }
+    } catch {}
+}
+
 $config = Get-LainConfig $Root
 $theme = Find-LainTheme $Root $config.theme
 if(!$theme){
@@ -97,3 +129,13 @@ if(!$theme){
 Save-LainConfig $Root $config
 Update-LainPalette $Root $config $theme
 Update-LainCard $Root
+
+# Pre-generate the Clink/Oh My Posh session hook; startup.cmd refreshes it on each CMD launch.
+$ompResolved = Get-LainOhMyPoshExe
+$ompJson = Join-Path $Root 'omp.json'
+if($ompResolved -and (Test-Path -LiteralPath $ompJson)){
+    try {
+        $ompLua = (& $ompResolved init cmd --config $ompJson 2>$null | Out-String).Trim()
+        if($ompLua){ Write-LainTextFile (Join-Path $Root 'profile\omp_session.lua') ($ompLua + "`r`n") }
+    } catch {}
+}
