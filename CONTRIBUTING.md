@@ -69,9 +69,9 @@ Use conventional commits with clear English messages:
 
 Keep pull requests focused and describe what changed, why, and how it was tested. Do not include secrets, tokens or machine-specific paths.
 
-## Releases
+## Releases and npm automation
 
-Update `CHANGELOG.md`, bump `package.json`, commit, tag `vX.Y.Z`, push tags, and publish with `npm publish --access public` (build via `npm pack` and attach `better-terminal.tgz` to the GitHub release). Publishing requires npm account login/OTP.
+Update `CHANGELOG.md`, bump `package.json` with `npm version patch` (or `minor`/`major`), and push tags with `git push --follow-tags`. The GitHub Actions workflow `.github/workflows/release.yml` publishes tagged versions to npm using OIDC Trusted Publishing (no stored npm token). See [PUBLISHING.md](PUBLISHING.md) for the one-time Trusted Publisher setup on npmjs.com.
 
 ## License
 

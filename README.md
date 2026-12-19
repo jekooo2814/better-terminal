@@ -276,7 +276,7 @@ Backups of the original `settings.json`, PowerShell profiles and any existing We
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing, commit conventions and pull request guidelines. Changes are documented in [CHANGELOG.md](CHANGELOG.md), and security reporting is covered in [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, testing, commit conventions and pull request guidelines. Changes are documented in [CHANGELOG.md](CHANGELOG.md), security reporting is covered in [SECURITY.md](SECURITY.md), and maintainer release/Trusted Publishing steps are in [PUBLISHING.md](PUBLISHING.md).
 
 Inspired by [26zl/PowerShellPerfect](https://github.com/26zl/PowerShellPerfect) for the Oh My Posh prompt, portable Oh My Posh binary and personalization ideas.
 

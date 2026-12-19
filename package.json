@@ -53,6 +53,9 @@
   "engines": {
     "node": ">=18"
   },
+  "scripts": {
+    "test": "node --check bin/better-terminal.js && node bin/better-terminal.js --version"
+  },
   "keywords": [
     "windows-terminal",
     "wezterm",
