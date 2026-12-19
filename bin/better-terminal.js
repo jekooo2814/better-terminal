@@ -69,6 +69,8 @@ Usage:
   npx better-terminal show            Print the active config
   npx better-terminal reset           Reset settings to defaults
   npx better-terminal art <file|url>  Set custom ASCII/ANSI/image welcome media
+  npx better-terminal stats            Edit welcome system stats
+  npx better-terminal font <file|url> Install a custom font
   npx better-terminal wallpaper <file> Set custom background image
   npx better-terminal doctor          Show install and config locations
   npx better-terminal --version       Show version
@@ -167,6 +169,25 @@ switch (command) {
       runPowerShell(installedScript('customize.ps1'), ['-ArtFile', args[1]]);
     } else {
       setFileOption(installedScript('customize.ps1'), '-ArtFile', args[1], 'art');
+    }
+    break;
+
+  case 'stats':
+    runPowerShell(installedScript('welcome-stats.ps1'), args.slice(1));
+    break;
+
+  case 'font':
+    if (!args[1]) {
+      fail('Usage: npx better-terminal font <file|url>');
+    }
+    if (/^https?:\/\//i.test(args[1])) {
+      runPowerShell(installedScript('customize.ps1'), ['-FontSource', args[1]]);
+    } else {
+      const absoluteFont = path.resolve(process.cwd(), args[1]);
+      if (!fs.existsSync(absoluteFont) || !fs.statSync(absoluteFont).isFile()) {
+        fail('File not found: ' + absoluteFont);
+      }
+      runPowerShell(installedScript('customize.ps1'), ['-FontSource', absoluteFont]);
     }
     break;
 

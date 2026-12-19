@@ -17,6 +17,8 @@ npx better-terminal theme            # theme picker
 npx better-terminal theme Sakura     # switch theme by name
 npx better-terminal customize        # full personalization menu
 npx better-terminal art <file|url>      # welcome media: file, image, or URL
+npx better-terminal stats               # welcome system stats editor
+npx better-terminal font <file|url>     # install a custom font
 npx better-terminal wallpaper <file>     # background image/GIF/video (Explorer picker in app)
 npx better-terminal show             # print current config
 npx better-terminal reset            # restore defaults
@@ -49,7 +51,7 @@ Run `better-terminal` in PowerShell or Command Prompt for an arrow-key menu that
 better-terminal
 ```
 
-The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, welcome media (ASCII, URL or image), background image/GIF/video picker, config viewer, installer/updater, reset and doctor. `npx better-terminal` opens the same selector after the first install.
+The selector shows your current theme and launch mode and lets you open the theme picker, personalization menu, custom font installer (file/URL), welcome media (ASCII, URL or image), welcome stats editor, background image/GIF/video picker, config viewer, installer/updater, reset and doctor. `npx better-terminal` opens the same selector after the first install.
 
 ## Themes
 
@@ -90,11 +92,45 @@ tcustomice -Reset   # restore every option to defaults
 
 Use Up/Down to select, Left/Right to change, Enter to edit or toggle, and Esc to save and close. Everything is saved in `%LOCALAPPDATA%\BetterTerminal\config.json` and mirrored into both Windows Terminal and WezTerm when supported. The menu includes:
 
-- **Appearance**: theme, font family, font size, cursor shape and padding presets.
+- **Appearance**: theme, font family, custom font from file/URL, font size, cursor shape and padding presets.
 - **Window**: launch mode (`Window`, `Focus (no tabs)`, `Maximized`, `Maximized focus`, `Fullscreen`), tab visibility, window opacity, wallpaper on/off, wallpaper image/GIF/video via the Explorer picker, wallpaper opacity, acrylic transparency, scrollbar visibility, initial window size, always on top, animations, copy on select and focus follows mouse.
-- **Welcome screen**: welcome banner on/off, Lain card on/off, system stats on/off and welcome media (ASCII text, URL or image).
+- **Welcome screen**: welcome banner on/off, Lain card on/off, system stats on/off, welcome stats editor, and welcome media (ASCII text, URL or image).
 - **Shell prompt**: Oh My Posh engine on/off, username segment, Git branch segment, folder segment, folder style (folder name or full path), time/date segment, time/date format and status segment.
 - **Maintenance**: reset all settings to defaults.
+
+All menus use a full-screen TUI with a bordered panel, fixed header/footer, smooth scrolling (PgUp/PgDn, Home/End) and the terminal alternate screen, so the welcome screen and scrollback are restored when you close it.
+
+### Welcome system stats
+
+The stats shown next to the Lain card come from `%LOCALAPPDATA%\BetterTerminal\stats.txt`, one `Label=Value` line per stat (up to 8 lines in the card; any number in the standalone block):
+
+```text
+System=Windows 11 26H2
+Build=26300
+Shell={shell}
+Git=2.54.0
+Font=Monocraft, Wired Pixel
+CPU=AMD Ryzen 7 5800H with Radeon Graphics
+Threads=16
+RAM=15.3 GiB
+```
+
+`{shell}` is replaced with `CMD` or `PowerShell`. Edit the file from `better-terminal` → **Welcome stats (edit lines)** or `tcustomice` → **Welcome: edit stats**: open it in Notepad, edit lines in the terminal, or restore automatic hardware stats. The card and welcome screen refresh automatically.
+
+### Custom fonts from a file or URL
+
+`better-terminal` → **Custom font (file / URL)** or `tcustomice` → **Custom font (file/URL)** lets you:
+
+- Choose a `.ttf`, `.otf`, `.ttc` or `.otc` file via Explorer.
+- Download a font from a direct URL.
+- Restore the default Monocraft font.
+
+The font is copied to `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, registered for your user, activated immediately, detected by family name, and synced to Windows Terminal, WezTerm, the welcome card and the TUI. From the CLI:
+
+```powershell
+npx better-terminal font .\MyFont.ttf
+npx better-terminal font https://example.com/MyFont.ttf
+```
 
 Settings live in `%LOCALAPPDATA%\BetterTerminal\config.json` and are separate from the repository. You can edit that file directly if you prefer.
 
@@ -189,6 +225,8 @@ Choose any custom background with **better-terminal** → **Background image / G
 ## Roll back
 
 Backups of the original `settings.json`, PowerShell profiles and any existing WezTerm config are stored in `%LOCALAPPDATA%\BetterTerminal\backup`. Compare the copies before restoring if you have made later edits. Remove the line that loads `BetterTerminal\shell.ps1` from each PowerShell profile and delete the `AutoRun` value under `HKCU\Software\Microsoft\Command Processor` only if it points to `BetterTerminal\startup.cmd` (or the legacy `inicio.cmd`). Restore `settings.json` into the Windows Terminal settings folder, remove `%USERPROFILE%\.config\wezterm\wezterm.lua` if it is the Better Terminal config, and delete `%LOCALAPPDATA%\BetterTerminal`. Fonts can stay installed; the portable Oh My Posh binary lives in `%LOCALAPPDATA%\Programs\oh-my-posh`.
+
+Inspired by [26zl/PowerShellPerfect](https://github.com/26zl/PowerShellPerfect) for the Oh My Posh prompt, portable Oh My Posh binary and personalization ideas.
 
 ## Fonts
 

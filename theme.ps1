@@ -1,6 +1,7 @@
 param([string]$Name, [switch]$List)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'core.ps1')
+. (Join-Path $PSScriptRoot 'tui.ps1')
 $Root = Get-LainRoot
 $themes = @(Get-LainThemes $Root)
 

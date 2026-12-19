@@ -65,7 +65,8 @@ if(!$monoValue -or !(Test-Path -LiteralPath $mono)){
 $files = @(
     'portrait.txt','portrait2.txt','view1.ans','view2.ans','banner.ps1','help.txt',
     'shell.ps1','startup.cmd','macros.txt','lain.txt','card.ps1','themes.json',
-    'config.default.json','core.ps1','theme.ps1','customize.ps1','welcome-media.ps1','wezterm.lua','lain.lua',
+    'config.default.json','core.ps1','theme.ps1','customize.ps1','welcome-media.ps1','welcome-stats.ps1',
+    'font-picker.ps1','tui.ps1','wezterm.lua','lain.lua',
     'better-terminal.ps1','install.ps1','components.ps1','background.ps1','WiredPixel.ttf',
     'OFL.txt','LICENSE'
 )

@@ -1,6 +1,7 @@
-param([switch]$Reset, [switch]$Show, [string]$ArtFile, [string]$WallpaperFile)
+﻿param([switch]$Reset, [switch]$Show, [string]$ArtFile, [string]$WallpaperFile, [string]$FontSource)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'core.ps1')
+. (Join-Path $PSScriptRoot 'tui.ps1')
 
 $script:Root = Get-LainRoot
 $script:Config = Get-LainConfig $script:Root
@@ -19,6 +20,13 @@ function Get-ActiveTheme {
 
 $script:Theme = Get-ActiveTheme
 
+if($FontSource){
+    try {
+        $family = Install-LainFontFromSource $script:Root $script:Config $FontSource
+        Write-Host ('Custom font installed: ' + $family)
+    } catch { Write-Host ('Font error: ' + $_.Exception.Message) }
+    return
+}
 if($WallpaperFile){
     $candidate = [Environment]::ExpandEnvironmentVariables($WallpaperFile.Trim().Trim('"'))
     if($candidate -and ![IO.Path]::IsPathRooted($candidate)){ $candidate = Join-Path (Get-Location).Path $candidate }
@@ -57,6 +65,8 @@ if($ArtFile){
 if($Reset){
     $script:Config = Get-LainDefaultConfig $script:Root
     $script:Theme = Get-ActiveTheme
+    $statsFile = Join-Path $script:Root 'stats.txt'
+    if(Test-Path -LiteralPath $statsFile){ Remove-Item -LiteralPath $statsFile -Force }
     Invoke-LainApply $script:Root $script:Config $script:Theme -SaveConfig -Card
     Write-Host 'Default settings restored.'
     return
@@ -74,6 +84,7 @@ $script:Rows = @(
     [pscustomobject]@{ Kind='header'; Text='Appearance' },
     [pscustomobject]@{ Kind='item'; Key='theme'; Label='Theme'; Scope='theme'; Type='theme' },
     [pscustomobject]@{ Kind='item'; Key='fontFamily'; Label='Font family'; Scope='font'; Type='cycle' },
+    [pscustomobject]@{ Kind='item'; Key='customFont'; Label='Custom font (file/URL)'; Scope='font'; Type='text' },
     [pscustomobject]@{ Kind='item'; Key='fontSize'; Label='Font size'; Scope='terminal'; Type='number' },
     [pscustomobject]@{ Kind='item'; Key='cursorShape'; Label='Cursor shape'; Scope='terminal'; Type='cycle' },
     [pscustomobject]@{ Kind='item'; Key='padding'; Label='Padding'; Scope='terminal'; Type='cycle' },
@@ -96,6 +107,7 @@ $script:Rows = @(
     [pscustomobject]@{ Kind='item'; Key='showBanner'; Label='Welcome banner'; Scope='welcome'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='welcomeShowLain'; Label='Welcome: Lain card'; Scope='welcome'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='welcomeShowStats'; Label='Welcome: system stats'; Scope='welcome'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeStatsEdit'; Label='Welcome: edit stats'; Scope='welcome'; Type='text' },
     [pscustomobject]@{ Kind='item'; Key='welcomeArtFile'; Label='Welcome: ASCII/URL/image'; Scope='welcome'; Type='text' },
     [pscustomobject]@{ Kind='header'; Text='Shell prompt' },
     [pscustomobject]@{ Kind='item'; Key='useOhMyPosh'; Label='Prompt engine: Oh My Posh'; Scope='prompt'; Type='bool' },
@@ -151,6 +163,11 @@ function Get-LainDisplayValue {
         'copyOnSelect' { return (Format-LainBool $t.copyOnSelect) }
         'focusFollowMouse' { return (Format-LainBool $t.focusFollowMouse) }
         'fontFamily' { return [string]$t.fontFamily }
+        'customFont' {
+            $builtins = @('Monocraft, Wired Pixel','Wired Pixel','Cascadia Code','Cascadia Mono','Consolas')
+            if($builtins -contains [string]$t.fontFamily){ return 'Install font file / URL' }
+            return 'Custom active'
+        }
         'fontSize' { return [string]$t.fontSize }
         'cursorShape' {
             $map = @{ 'filledBox'='Filled block'; 'bar'='Bar'; 'doubleUnderline'='Double underline'; 'emptyBox'='Empty box'; 'underlinedBar'='Underlined bar'; 'vintage'='Vintage' }
@@ -162,6 +179,14 @@ function Get-LainDisplayValue {
         'showBanner' { return (Format-LainBool $s.showBanner) }
         'welcomeShowLain' { return (Format-LainBool $s.welcomeShowLain) }
         'welcomeShowStats' { return (Format-LainBool $s.welcomeShowStats) }
+        'welcomeStatsEdit' {
+            $statsFile = Join-Path $script:Root 'stats.txt'
+            if(Test-Path -LiteralPath $statsFile){
+                $lines = @(Get-Content -LiteralPath $statsFile -ErrorAction SilentlyContinue | Where-Object { $_ -and $_.Trim() -and !$_.Trim().StartsWith('#') })
+                return ('stats.txt (' + $lines.Count + ' lines)')
+            }
+            return 'Automatic'
+        }
         'welcomeArtFile' {
             $inline = ''
             if($s.PSObject.Properties.Name -contains 'welcomeText' -and $s.welcomeText){ $inline = [string]$s.welcomeText }
@@ -190,46 +215,43 @@ function Get-LainDisplayValue {
 }
 
 function Show-LainMenu {
-    [Console]::Clear()
     $e = [char]27
     $theme = Get-ActiveTheme
     $accent = ConvertTo-LainRgbString $theme.prompt.user
     $fg = ConvertTo-LainRgbString $theme.scheme.foreground
-
-    Write-Host ''
-    Write-Host ('  ' + $e + '[1mBetter Terminal' + $e + '[0m  ' + $e + '[2mPersonalize' + $e + '[0m')
-    Write-Host ('  ' + $e + '[2mUp/Down select  Left/Right change  Enter edit  Esc save and close' + $e + '[0m')
-    Write-Host ''
-
-    try { $height = [Console]::WindowHeight } catch { $height = 38 }
-    $viewport = [Math]::Max(8, $height - 6)
-    if($script:Selected -lt $script:Top){ $script:Top = $script:Selected }
-    if($script:Selected -ge $script:Top + $viewport){ $script:Top = $script:Selected - $viewport + 1 }
-    if($script:Top -lt 0){ $script:Top = 0 }
-    if($script:Rows.Count -gt $viewport -and $script:Top -gt ($script:Rows.Count - $viewport)){
-        $script:Top = $script:Rows.Count - $viewport
+    $size = Get-BtTuiSize
+    $contentHeight = [Math]::Max(5, $size[1] - 8)
+    $total = $script:Rows.Count
+    $script:Top = Get-BtTuiScrollTop $script:Selected $total $contentHeight $script:Top
+    if($script:Top -eq $script:Selected -and $script:Top -gt 0 -and $script:Rows[$script:Top - 1].Kind -eq 'header'){
+        $script:Top--
     }
-    $end = [Math]::Min($script:Rows.Count, $script:Top + $viewport)
+    $maxTop = [Math]::Max(0, $total - $contentHeight)
+    if($script:Top -gt $maxTop){ $script:Top = $maxTop }
+    $end = [Math]::Min($total, $script:Top + $contentHeight)
 
+    $content = New-Object System.Collections.Generic.List[string]
     for($i = $script:Top; $i -lt $end; $i++){
         $row = $script:Rows[$i]
         if($row.Kind -eq 'header'){
-            Write-Host ('  ' + $e + '[1;38;2;' + $accent + 'm' + [string]$row.Text + $e + '[0m')
+            $content.Add($e + '[1;38;2;' + $accent + 'm▌ ' + [string]$row.Text + $e + '[0m')
         } else {
             $isSelected = ($i -eq $script:Selected)
-            $label = ([string]$row.Label).PadRight(24)
+            $label = ([string]$row.Label).PadRight(26)
             $value = [string](Get-LainDisplayValue $row)
             if($isSelected){
-                Write-Host ('  ' + $e + '[1;38;2;' + $accent + 'm> ' + $label + $e + '[0;38;2;' + $accent + 'm' + $value + $e + '[0m')
+                $content.Add($e + '[1;38;2;' + $accent + 'm▸ ' + $label + $e + '[0;38;2;' + $fg + 'm' + $value + $e + '[0m')
             } else {
-                Write-Host ('    ' + $e + '[2m' + $label + $e + '[0m' + $e + '[38;2;' + $fg + 'm' + $value + $e + '[0m')
+                $content.Add('  ' + $e + '[2m' + $label + $e + '[0m' + $e + '[38;2;' + $fg + 'm' + $value + $e + '[0m')
             }
         }
     }
 
-    $msg = [string]$script:Message
-    Write-Host ''
-    Write-Host ('  ' + $e + '[38;2;' + $accent + 'm' + $msg + $e + '[0m')
+    $t = $script:Config.terminal
+    $p = $script:Config.prompt
+    $subtitle = 'Theme: ' + [string]$theme.name + '  ·  Launch: ' + [string]$t.launchMode + '  ·  Opacity: ' + [string]$t.opacity + '%  ·  Oh My Posh: ' + (Format-LainBool $p.useOhMyPosh)
+    $scrollInfo = 'rows ' + ([Math]::Min($script:Top + 1, $total)) + '-' + [Math]::Min($end, $total) + ' / ' + $total
+    Show-BtTuiBox -Title 'Better Terminal  ·  Settings' -Subtitle $subtitle -Content $content.ToArray() -Help '↑↓ move   PgUp/PgDn   Home/End   ←→ change   Enter edit   Esc save & close' -Message ([string]$script:Message) -Accent $accent -Fg $fg -ScrollInfo $scrollInfo
 }
 
 function Move-LainSelection {
@@ -301,6 +323,13 @@ function Adjust-LainItem {
             $vals = @('Monocraft, Wired Pixel','Wired Pixel','Cascadia Code','Cascadia Mono','Consolas')
             $t.fontFamily = Step-LainCycle $vals ([string]$t.fontFamily) $Direction
             Invoke-LainApplyChange 'font'
+        }
+        'customFont' {
+            if($Direction -lt 0){
+                $t.fontFamily = 'Monocraft, Wired Pixel'
+                Invoke-LainApplyChange 'font'
+                $script:Message = 'Default font restored.'
+            }
         }
         'fontSize' {
             $t.fontSize = Step-LainNumber ([int]$t.fontSize) 8 28 1 $Direction
@@ -434,15 +463,9 @@ function Adjust-LainItem {
 
 function Read-LainTimeFormat {
     param([string]$Current)
-    $orig = $true
-    try { $orig = [Console]::CursorVisible; [Console]::CursorVisible = $true } catch {}
-    Write-Host ''
-    Write-Host ('  ' + [char]27 + '[1mTime/date format (Oh My Posh)' + [char]27 + '[0m')
-    Write-Host '  Go date layout, for example: Mon 02 Jan 15:04   or   15:04   or   02 Jan 2006 15:04'
-    if($Current){ Write-Host ('  Current: ' + $Current) }
-    $value = Read-Host '  Format'
-    try { [Console]::CursorVisible = $orig } catch {}
-    return ([string]$value).Trim()
+    $hint = 'Go date layout, for example: Mon 02 Jan 15:04   or   15:04   or   02 Jan 2006 15:04'
+    $value = Read-BtInputLine -Title 'Time/date format (Oh My Posh)' -Hint $hint -Help ('Current: ' + [string]$Current)
+    return ([string]$value).Trim().Replace("'", '')
 }
 
 function Invoke-LainWallpaperEdit {
@@ -468,6 +491,20 @@ function Invoke-LainArtFileEdit {
     $script:Message = 'Welcome media updated.'
 }
 
+function Invoke-LainStatsEdit {
+    & (Join-Path $script:Root 'welcome-stats.ps1')
+    $script:Config = Get-LainConfig $script:Root
+    $script:Theme = Get-ActiveTheme
+    $script:Message = 'Welcome stats updated.'
+}
+
+function Invoke-LainFontPicker {
+    & (Join-Path $script:Root 'font-picker.ps1')
+    $script:Config = Get-LainConfig $script:Root
+    $script:Theme = Get-ActiveTheme
+    $script:Message = 'Font settings updated.'
+}
+
 function Invoke-LainTimeFormatEdit {
     $p = $script:Config.prompt
     $value = Read-LainTimeFormat ([string]$p.timeFormat)
@@ -478,11 +515,13 @@ function Invoke-LainTimeFormatEdit {
     }
 }
 
-$origCursor = $true
+Start-BtTui
+$closed = $false
 try {
-    try { $origCursor = [Console]::CursorVisible; [Console]::CursorVisible = $false } catch {}
     while(!$script:Quit){
         Show-LainMenu
+        $size = Get-BtTuiSize
+        $page = [Math]::Max(1, $size[1] - 9)
         $key = [Console]::ReadKey($true)
         $k = [string]$key.Key
         $row = $script:Rows[$script:Selected]
@@ -502,6 +541,30 @@ try {
             Move-LainSelection 1
             continue
         }
+        if($k -eq 'PageUp'){
+            $script:Message = ''
+            for($n = 0; $n -lt $page; $n++){ Move-LainSelection -1 }
+            continue
+        }
+        if($k -eq 'PageDown'){
+            $script:Message = ''
+            for($n = 0; $n -lt $page; $n++){ Move-LainSelection 1 }
+            continue
+        }
+        if($k -eq 'Home'){
+            $script:Message = ''
+            for($i = 0; $i -lt $script:Rows.Count; $i++){
+                if($script:Rows[$i].Kind -eq 'item'){ $script:Selected = $i; break }
+            }
+            continue
+        }
+        if($k -eq 'End'){
+            $script:Message = ''
+            for($i = $script:Rows.Count - 1; $i -ge 0; $i--){
+                if($script:Rows[$i].Kind -eq 'item'){ $script:Selected = $i; break }
+            }
+            continue
+        }
         if($k -eq 'Escape'){
             $script:Quit = $true
             break
@@ -509,16 +572,19 @@ try {
         if($k -eq 'LeftArrow' -or $k -eq 'RightArrow'){
             if($row.Key -eq 'reset'){ continue }
             $dir = if($k -eq 'RightArrow'){ 1 } else { -1 }
-            if(($row.Key -eq 'wallpaperPath' -or $row.Key -eq 'welcomeArtFile') -and $dir -gt 0){
-                if($row.Key -eq 'wallpaperPath'){ Invoke-LainWallpaperEdit } else { Invoke-LainArtFileEdit }
-                continue
-            }
-            if($row.Key -eq 'timeFormat'){
-                if($dir -gt 0){ Invoke-LainTimeFormatEdit }
-                continue
+            $keepMessage = $row.Key -in @('wallpaperPath','welcomeArtFile','customFont','welcomeStatsEdit')
+            if($dir -gt 0){
+                if($row.Key -eq 'wallpaperPath'){ Invoke-LainWallpaperEdit; continue }
+                if($row.Key -eq 'welcomeArtFile'){ Invoke-LainArtFileEdit; continue }
+                if($row.Key -eq 'timeFormat'){ Invoke-LainTimeFormatEdit; continue }
+                if($row.Key -eq 'welcomeStatsEdit'){ Invoke-LainStatsEdit; continue }
+                if($row.Key -eq 'customFont'){ Invoke-LainFontPicker; continue }
+            } else {
+                if($row.Key -eq 'timeFormat'){ continue }
+                if($row.Key -eq 'welcomeStatsEdit'){ continue }
             }
             Adjust-LainItem $row $dir
-            if($row.Key -ne 'wallpaperPath' -and $row.Key -ne 'welcomeArtFile'){ $script:Message = '' }
+            if(!$keepMessage){ $script:Message = '' }
             continue
         }
         if($k -eq 'Enter'){
@@ -529,22 +595,17 @@ try {
                 if($picked){ $script:Message = 'Theme selected.' } else { $script:Message = '' }
                 continue
             }
-            if($row.Key -eq 'wallpaperPath'){
-                Invoke-LainWallpaperEdit
-                continue
-            }
-            if($row.Key -eq 'welcomeArtFile'){
-                Invoke-LainArtFileEdit
-                continue
-            }
-            if($row.Key -eq 'timeFormat'){
-                Invoke-LainTimeFormatEdit
-                continue
-            }
+            if($row.Key -eq 'wallpaperPath'){ Invoke-LainWallpaperEdit; continue }
+            if($row.Key -eq 'welcomeArtFile'){ Invoke-LainArtFileEdit; continue }
+            if($row.Key -eq 'timeFormat'){ Invoke-LainTimeFormatEdit; continue }
+            if($row.Key -eq 'welcomeStatsEdit'){ Invoke-LainStatsEdit; continue }
+            if($row.Key -eq 'customFont'){ Invoke-LainFontPicker; continue }
             if($row.Key -eq 'reset'){
                 if($script:ResetPending){
                     $script:Config = Get-LainDefaultConfig $script:Root
                     $script:Theme = Get-ActiveTheme
+                    $statsFile = Join-Path $script:Root 'stats.txt'
+                    if(Test-Path -LiteralPath $statsFile){ Remove-Item -LiteralPath $statsFile -Force }
                     Invoke-LainApply $script:Root $script:Config $script:Theme -SaveConfig -Card
                     $script:ResetPending = $false
                     $script:Message = 'All settings were reset to defaults.'
@@ -562,10 +623,11 @@ try {
         }
     }
 } finally {
-    try { [Console]::CursorVisible = $origCursor } catch {}
-    [Console]::Clear()
+    $closed = Stop-BtTui
 }
 
-Write-Host ''
-Write-Host '  Better Terminal settings saved.'
-Write-Host '  Terminal changes apply live in Windows Terminal. Press Ctrl+Alt+F to show or hide the frame and tabs.'
+if($closed){
+    Write-Host ''
+    Write-Host '  Better Terminal settings saved.'
+    Write-Host '  Terminal changes apply live in Windows Terminal and WezTerm. Prompt engine and font changes apply in new sessions.'
+}

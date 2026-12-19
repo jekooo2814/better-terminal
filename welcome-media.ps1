@@ -1,5 +1,6 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'core.ps1')
+. (Join-Path $PSScriptRoot 'tui.ps1')
 $Root = Get-LainRoot
 $e = [char]27
 
@@ -19,7 +20,6 @@ $items = @(
 
 $selected = 0
 $message = ''
-$savedCursor = $true
 $quit = $false
 
 function Get-MediaSummary {
@@ -42,25 +42,19 @@ function Show-MediaMenu {
     if(!$theme){ $themes = @(Get-LainThemes $Root); if($themes.Count){ $theme = $themes[0] } }
     $accent = ConvertTo-LainRgbString $theme.prompt.user
     $fg = ConvertTo-LainRgbString $theme.scheme.foreground
-
-    [Console]::Clear()
-    Write-Host ''
-    Write-Host ('  ' + $e + '[1mWelcome media' + $e + '[0m  ' + $e + '[2mASCII art, URL or image' + $e + '[0m')
-    Write-Host ('  ' + $e + '[2mCurrent: ' + (Get-MediaSummary) + $e + '[0m')
-    Write-Host ''
+    $content = New-Object System.Collections.Generic.List[string]
     for($i = 0; $i -lt $items.Count; $i++){
         $item = $items[$i]
         $isSelected = ($i -eq $selected)
-        $label = ([string]$item.Label).PadRight(41)
+        $label = ([string]$item.Label).PadRight(40)
         if($isSelected){
-            Write-Host ('  ' + $e + '[1;38;2;' + $accent + 'm> ' + $label + $e + '[0;38;2;' + $accent + 'm' + [string]$item.Desc + $e + '[0m')
+            $content.Add($e + '[1;38;2;' + $accent + 'm▸ ' + $label + $e + '[0;38;2;' + $fg + 'm' + [string]$item.Desc + $e + '[0m')
         } else {
-            Write-Host ('    ' + $e + '[2m' + $label + $e + '[0m' + $e + '[38;2;' + $fg + 'm' + [string]$item.Desc + $e + '[0m')
+            $content.Add('  ' + $e + '[2m' + $label + $e + '[0m' + $e + '[38;2;' + $fg + 'm' + [string]$item.Desc + $e + '[0m')
         }
     }
-    Write-Host ''
-    Write-Host ('  ' + $e + '[2mUp/Down move   Enter select   Esc back' + $e + '[0m')
-    Write-Host ('  ' + $e + '[38;2;' + $accent + 'm' + $message + $e + '[0m')
+    $subtitle = 'Current: ' + (Get-MediaSummary)
+    Show-BtTuiBox -Title 'Better Terminal  ·  Welcome Media' -Subtitle $subtitle -Content $content.ToArray() -Help '↑↓ move   Enter select   Esc back' -Message $message -Accent $accent -Fg $fg
 }
 
 function Wait-MediaKey {
@@ -71,37 +65,21 @@ function Wait-MediaKey {
 
 function Read-MediaLine {
     param([string]$Title, [string]$Hint)
-    try { [Console]::CursorVisible = $true } catch {}
-    [Console]::Clear()
-    Write-Host ''
-    Write-Host ('  ' + $e + '[1m' + $Title + $e + '[0m')
-    Write-Host ('  ' + $e + '[2m' + $Hint + $e + '[0m')
-    $value = Read-Host '  '
-    try { [Console]::CursorVisible = $false } catch {}
-    return $value
+    return (Read-BtInputLine -Title $Title -Hint $Hint -Help 'Paste the URL and press Enter')
 }
 
 function Read-MediaMultiline {
-    try { [Console]::CursorVisible = $true } catch {}
-    [Console]::Clear()
-    Write-Host ''
-    Write-Host ('  ' + $e + '[1mMultiline ASCII / ANSI art' + $e + '[0m')
-    Write-Host ('  ' + $e + '[2mType each line and press Enter. Finish with a line containing only ::END::' + $e + '[0m')
-    Write-Host ('  ' + $e + '[2mTip: copy an ASCII art block first and use the clipboard option for multiline.' + $e + '[0m')
-    Write-Host ''
     $lines = New-Object System.Collections.Generic.List[string]
     while($true){
-        $line = Read-Host
-        if($line -eq '::END::'){ break }
-        $lines.Add($line)
+        $line = Read-BtInputLine -Title 'Multiline ASCII / ANSI art' -Hint 'Type a line and press Enter. Finish with ::END::' -Help 'Tip: clipboard option is easier for pasted multiline art'
+        if([string]$line -eq '::END::'){ break }
+        $lines.Add([string]$line)
     }
-    try { [Console]::CursorVisible = $false } catch {}
     return ($lines -join "`r`n")
 }
 
+Start-BtTui
 try {
-    try { $savedCursor = [Console]::CursorVisible; [Console]::CursorVisible = $false } catch {}
-
     while(!$quit){
         Show-MediaMenu
         $key = [Console]::ReadKey($true)
@@ -174,10 +152,9 @@ try {
             }
         }
         if($message -and $item.Key -in @('clipboard','multiline','file','url','clear')){
-            Wait-MediaKey
+            # The message stays visible in the footer while the menu redraws.
         }
     }
 } finally {
-    try { [Console]::CursorVisible = $savedCursor } catch {}
-    [Console]::Clear()
+    Stop-BtTui | Out-Null
 }

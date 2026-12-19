@@ -32,19 +32,47 @@ if(!$fontLabel){ $fontLabel = 'Monocraft' }
 $art = [IO.File]::ReadAllLines((Join-Path $Root 'lain.txt'), [Text.Encoding]::UTF8)
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-# Standalone stats block used when the Lain card is hidden.
-$statFields = [ordered]@{
-    System  = "Windows $ver $($os.DisplayVersion)"
-    Build   = $os.CurrentBuild
-    Git     = $gitVer
-    Font    = $fontLabel
-    CPU     = $cpu
-    Threads = [Environment]::ProcessorCount
-    RAM     = $ram
+$autoFields = @(
+    @('System', "Windows $ver $($os.DisplayVersion)"),
+    @('Build', [string]$os.CurrentBuild),
+    @('Shell', '{shell}'),
+    @('Git', $gitVer),
+    @('Font', $fontLabel),
+    @('CPU', $cpu),
+    @('Threads', [string][Environment]::ProcessorCount),
+    @('RAM', $ram)
+)
+
+# stats.txt is user-editable: one "Label=Value" line per stat, max 8 lines.
+$statsFile = Join-Path $Root 'stats.txt'
+if(!(Test-Path -LiteralPath $statsFile)){
+    $defaultLines = @(
+        '# Better Terminal welcome stats - edit freely',
+        '# Format: Label=Value   ({shell} becomes CMD or PowerShell)',
+        '# Up to 8 lines are shown in the card; any number in the standalone block.'
+    )
+    foreach($pair in $autoFields){ $defaultLines += ([string]$pair[0] + '=' + [string]$pair[1]) }
+    [IO.File]::WriteAllLines($statsFile, [string[]]$defaultLines, $utf8)
 }
+$statPairs = @()
+foreach($line in [IO.File]::ReadAllLines($statsFile, [Text.Encoding]::UTF8)){
+    $trim = $line.Trim()
+    if(!$trim -or $trim.StartsWith('#')){ continue }
+    $idx = $trim.IndexOf('=')
+    if($idx -ge 0){
+        $statPairs += ,@($trim.Substring(0, $idx).Trim(), $trim.Substring($idx + 1).Trim())
+    } else {
+        $statPairs += ,@('', $trim)
+    }
+}
+if($statPairs.Count -eq 0){ $statPairs = $autoFields }
+
+# Standalone stats block used when the Lain card is hidden.
 $statsLines = @()
-foreach($item in $statFields.GetEnumerator()){
-    $statsLines += (fg $p.CardLabel) + ('  ' + $item.Key.PadRight(9)) + (fg $p.CardText) + $item.Value + $reset
+foreach($pair in $statPairs){
+    $label = ([string]$pair[0]).PadRight(9)
+    $value = ([string]$pair[1]).Replace('{shell}', 'PowerShell / CMD')
+    $statsLines += (fg $p.CardLabel) + ('  ' + $label) + (fg $p.CardText) + $value + $reset
 }
 [IO.File]::WriteAllLines((Join-Path $Root 'stats.ans'), [string[]]$statsLines, $utf8)
 
@@ -55,18 +83,11 @@ foreach($shell in 'CMD','PowerShell'){
     $info[2] = (fg $p.CardDim) + ('-' * $name.Length)
     $i = 4
     if($welcomeShowStats){
-        $fields = [ordered]@{
-            System  = "Windows $ver $($os.DisplayVersion)"
-            Build   = $os.CurrentBuild
-            Shell   = $shell
-            Git     = $gitVer
-            Font    = $fontLabel
-            CPU     = $cpu
-            Threads = [Environment]::ProcessorCount
-            RAM     = $ram
-        }
-        foreach($item in $fields.GetEnumerator()){
-            $info[$i++] = (fg $p.CardLabel) + $item.Key.PadRight(9) + (fg $p.CardText) + $item.Value
+        foreach($pair in $statPairs){
+            if($i -ge 12){ break }
+            $label = ([string]$pair[0]).PadRight(9)
+            $value = ([string]$pair[1]).Replace('{shell}', $shell)
+            $info[$i++] = (fg $p.CardLabel) + $label + (fg $p.CardText) + $value
         }
     }
     foreach($row in 0,1){

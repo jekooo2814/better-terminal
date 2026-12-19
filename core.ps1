@@ -797,6 +797,70 @@ function Set-LainWallpaperFile {
     return $target
 }
 
+function Get-LainBuiltinFonts {
+    return @('Monocraft, Wired Pixel','Wired Pixel','Cascadia Code','Cascadia Mono','Consolas')
+}
+
+function Install-LainFontFromSource {
+    param([string]$Root, $Config, [string]$Source)
+    $Root = Get-LainRoot $Root
+    $Source = ([string]$Source).Trim().Trim('"')
+    if(!$Source){ throw 'No font file or URL was provided.' }
+    $tempFile = $null
+    $localPath = $Source
+    if($Source -match '^(?i)https?://'){
+        $uri = [Uri]$Source
+        $ext = [IO.Path]::GetExtension($uri.AbsolutePath).ToLowerInvariant()
+        if(@('.ttf','.otf','.ttc','.otc') -notcontains $ext){ $ext = '.ttf' }
+        $tempFile = Join-Path $env:TEMP ([guid]::NewGuid().ToString() + $ext)
+        $wc = New-Object System.Net.WebClient
+        try {
+            $wc.Headers.Add('User-Agent', 'Better-Terminal')
+            $wc.DownloadFile($Source, $tempFile)
+        } finally { $wc.Dispose() }
+        $localPath = $tempFile
+    } else {
+        $localPath = [Environment]::ExpandEnvironmentVariables($localPath)
+        if(![IO.Path]::IsPathRooted($localPath)){ $localPath = Join-Path (Get-Location).Path $localPath }
+        if(!(Test-Path -LiteralPath $localPath)){ throw ('Font file not found: ' + $localPath) }
+        $localPath = (Resolve-Path -LiteralPath $localPath).Path
+    }
+    try {
+        $ext = [IO.Path]::GetExtension($localPath).ToLowerInvariant()
+        if(@('.ttf','.otf','.ttc','.otc') -notcontains $ext){ throw 'Font must be a .ttf, .otf, .ttc or .otc file.' }
+        $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+        [IO.Directory]::CreateDirectory($fontDir) | Out-Null
+        $fileName = [IO.Path]::GetFileName($localPath)
+        $target = Join-Path $fontDir $fileName
+        Copy-Item -LiteralPath $localPath -Destination $target -Force
+        Add-Type -AssemblyName System.Drawing
+        $family = ''
+        $pfc = New-Object System.Drawing.Text.PrivateFontCollection
+        try {
+            $pfc.AddFontFile($target)
+            if($pfc.Families.Count -gt 0){ $family = [string]$pfc.Families[0].Name }
+        } catch {} finally { $pfc.Dispose() }
+        if(!$family){ $family = [IO.Path]::GetFileNameWithoutExtension($target) }
+        $fk = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+        if(!(Test-Path $fk)){ New-Item -Path $fk -Force | Out-Null }
+        New-ItemProperty -Path $fk -Name ($family + ' (TrueType)') -Value $target -Force | Out-Null
+        if(-not ('LainFont' -as [type])){
+            Add-Type 'using System.Runtime.InteropServices;public class LainFont{[DllImport("gdi32.dll",CharSet=CharSet.Unicode)]public static extern int AddFontResource(string path);}'
+        }
+        [LainFont]::AddFontResource($target) | Out-Null
+        $Config.terminal.fontFamily = $family
+        Save-LainConfig $Root $Config
+        $theme = Find-LainTheme $Root $Config.theme
+        if(!$theme){ $themes = @(Get-LainThemes $Root); $theme = $themes[0] }
+        Update-LainPalette $Root $Config $theme
+        Update-BetterTerminal $Root $Config $theme
+        Update-LainCard $Root
+        return $family
+    } finally {
+        if($tempFile -and (Test-Path -LiteralPath $tempFile)){ Remove-Item -LiteralPath $tempFile -Force -ErrorAction SilentlyContinue }
+    }
+}
+
 function Get-BetterTerminalSettingsPath {
     $path = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
     if(Test-Path -LiteralPath $path){ return $path }

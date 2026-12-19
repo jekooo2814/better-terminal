@@ -16,4 +16,6 @@
 
   Welcome media: better-terminal -> Welcome media (paste ASCII from clipboard,
   multiline ASCII, file/image, URL). Background picker: better-terminal ->
-  Background image / GIF / video. Time & date: Oh My Posh prompt (tcustomice).
+  Background image / GIF / video. Stats: better-terminal -> Welcome stats.
+  Fonts: better-terminal -> Custom font (file/URL).
+  Time & date: Oh My Posh prompt (tcustomice).

@@ -1,5 +1,6 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'core.ps1')
+. (Join-Path $PSScriptRoot 'tui.ps1')
 
 $Root = Get-LainRoot
 $e = [char]27
@@ -18,10 +19,17 @@ function Get-HubItems {
     $wallValue = 'Default cherry grove'
     if($Config.terminal.wallpaperPath){ $wallValue = 'Custom: ' + [IO.Path]::GetFileName([string]$Config.terminal.wallpaperPath) }
     if(!$Config.terminal.wallpaper){ $wallValue = 'Disabled' }
+    $statsValue = 'Auto'
+    if(Test-Path -LiteralPath (Join-Path $Root 'stats.txt')){
+        $statCount = @(Get-Content -LiteralPath (Join-Path $Root 'stats.txt') -ErrorAction SilentlyContinue | Where-Object { $_ -and $_.Trim() -and !$_.Trim().StartsWith('#') }).Count
+        $statsValue = 'Custom stats.txt (' + $statCount + ' lines)'
+    }
     return @(
         [pscustomobject]@{ Key='theme'; Label='Theme picker'; Value=('Current: ' + [string]$Theme.name) },
         [pscustomobject]@{ Key='customize'; Label='Personalize everything'; Value='Fonts, window, opacity, wallpaper, prompt, widgets' },
+        [pscustomobject]@{ Key='font'; Label='Custom font (file / URL)'; Value=('Current: ' + [string]$Config.terminal.fontFamily) },
         [pscustomobject]@{ Key='art'; Label='Welcome media (ASCII, URL, image)'; Value=$artValue },
+        [pscustomobject]@{ Key='welcomeStats'; Label='Welcome stats (edit lines)'; Value=$statsValue },
         [pscustomobject]@{ Key='wallpaper'; Label='Background image / GIF / video'; Value=$wallValue },
         [pscustomobject]@{ Key='show'; Label='Show current config'; Value='JSON' },
         [pscustomobject]@{ Key='update'; Label='Install / Update Better Terminal'; Value='Keeps your config' },
@@ -42,30 +50,27 @@ function Show-HubMenu {
     $fg = ConvertTo-LainRgbString $theme.scheme.foreground
     $script:HubItems = @(Get-HubItems $config $theme)
     if($script:HubSelected -ge $script:HubItems.Count){ $script:HubSelected = 0 }
+    $size = Get-BtTuiSize
+    $contentHeight = [Math]::Max(5, $size[1] - 8)
+    $count = $script:HubItems.Count
+    $script:HubTop = Get-BtTuiScrollTop $script:HubSelected $count $contentHeight $script:HubTop
+    $end = [Math]::Min($count, $script:HubTop + $contentHeight)
 
-    [Console]::Clear()
-    Write-Host ''
-    Write-Host ('  ' + $e + '[1mBetter Terminal' + $e + '[0m  ' + $e + '[2mControl center' + $e + '[0m')
-    $summary = 'Theme: ' + [string]$theme.name + '  |  Launch: ' + [string]$config.terminal.launchMode + '  |  Opacity: ' + [string]$config.terminal.opacity + '%'
-    Write-Host ('  ' + $e + '[2m' + $summary + $e + '[0m')
-    Write-Host ''
-
-    for($i = 0; $i -lt $script:HubItems.Count; $i++){
+    $content = New-Object System.Collections.Generic.List[string]
+    for($i = $script:HubTop; $i -lt $end; $i++){
         $item = $script:HubItems[$i]
         $isSelected = ($i -eq $script:HubSelected)
-        $label = ([string]$item.Label).PadRight(36)
+        $label = ([string]$item.Label).PadRight(34)
         $value = [string]$item.Value
         if($isSelected){
-            Write-Host ('  ' + $e + '[1;38;2;' + $accent + 'm> ' + $label + $e + '[0;38;2;' + $accent + 'm' + $value + $e + '[0m')
+            $content.Add($e + '[1;38;2;' + $accent + 'm▸ ' + $label + $e + '[0;38;2;' + $fg + 'm' + $value + $e + '[0m')
         } else {
-            Write-Host ('    ' + $e + '[2m' + $label + $e + '[0m' + $e + '[38;2;' + $fg + 'm' + $value + $e + '[0m')
+            $content.Add('  ' + $e + '[2m' + $label + $e + '[0m' + $e + '[38;2;' + $fg + 'm' + $value + $e + '[0m')
         }
     }
-
-    Write-Host ''
-    Write-Host ('  ' + $e + '[2mUp/Down move   Enter select   Esc exit' + $e + '[0m')
-    $msg = [string]$script:HubMessage
-    Write-Host ('  ' + $e + '[38;2;' + $accent + 'm' + $msg + $e + '[0m')
+    $summary = 'Theme: ' + [string]$theme.name + '  ·  Launch: ' + [string]$config.terminal.launchMode + '  ·  Opacity: ' + [string]$config.terminal.opacity + '%  ·  Font: ' + [string]$config.terminal.fontFamily
+    $scrollInfo = 'rows ' + ([Math]::Min($script:HubTop + 1, $count)) + '-' + [Math]::Min($end, $count) + ' / ' + $count
+    Show-BtTuiBox -Title 'Better Terminal  ·  Control Center' -Subtitle $summary -Content $content.ToArray() -Help '↑↓ move   PgUp/PgDn   Enter select   Esc exit' -Message ([string]$script:HubMessage) -Accent $accent -Fg $fg -ScrollInfo $scrollInfo
 }
 
 function Wait-HubKey {
@@ -77,12 +82,8 @@ function Wait-HubKey {
 
 function Confirm-Hub {
     param([string]$Question)
-    $prev = $true
-    try { $prev = [Console]::CursorVisible; [Console]::CursorVisible = $true } catch {}
-    Write-Host ''
-    $answer = Read-Host ('  ' + $Question + ' [y/N]')
-    try { [Console]::CursorVisible = $prev } catch {}
-    return ($answer -match '^(?i)y(es)?$')
+    $answer = Read-BtInputLine -Title 'Confirm action' -Hint $Question -Help 'Type y to confirm, or n to cancel'
+    return ([string]$answer -match '^(?i)y(es)?$')
 }
 
 function Read-HubPath {
@@ -129,18 +130,19 @@ function Show-HubDoctor {
 $script:HubSelected = 0
 $script:HubItems = @()
 $script:HubMessage = ''
-$savedCursor = $true
+$script:HubTop = 0
 $quit = $false
 
+Start-BtTui
 try {
-    try { $savedCursor = [Console]::CursorVisible; [Console]::CursorVisible = $false } catch {}
-
     while(!$quit){
         Show-HubMenu
         $key = [Console]::ReadKey($true)
         $k = [string]$key.Key
         $count = $script:HubItems.Count
         if($count -lt 1){ $quit = $true; break }
+        $size = Get-BtTuiSize
+        $page = [Math]::Max(1, $size[1] - 9)
 
         if($k -eq 'UpArrow'){
             $script:HubSelected = ($script:HubSelected - 1 + $count) % $count
@@ -149,6 +151,16 @@ try {
         }
         if($k -eq 'DownArrow'){
             $script:HubSelected = ($script:HubSelected + 1) % $count
+            $script:HubMessage = ''
+            continue
+        }
+        if($k -eq 'PageUp'){
+            $script:HubSelected = ($script:HubSelected - $page + $count) % $count
+            $script:HubMessage = ''
+            continue
+        }
+        if($k -eq 'PageDown'){
+            $script:HubSelected = ($script:HubSelected + $page) % $count
             $script:HubMessage = ''
             continue
         }
@@ -170,9 +182,17 @@ try {
                 & (Join-Path $Root 'customize.ps1')
                 $script:HubMessage = 'Settings saved.'
             }
+            'font' {
+                & (Join-Path $Root 'font-picker.ps1')
+                $script:HubMessage = 'Font settings updated.'
+            }
             'art' {
                 & (Join-Path $Root 'welcome-media.ps1')
                 $script:HubMessage = 'Welcome media updated.'
+            }
+            'welcomeStats' {
+                & (Join-Path $Root 'welcome-stats.ps1')
+                $script:HubMessage = 'Welcome stats updated.'
             }
             'wallpaper' {
                 $file = Select-LainOpenFile 'Background image, GIF or video' 'Images, GIFs and videos (*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v|Images and GIFs (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp|Videos (*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v)|*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v'
@@ -214,9 +234,10 @@ try {
         }
     }
 } finally {
-    try { [Console]::CursorVisible = $savedCursor } catch {}
-    [Console]::Clear()
+    $closed = Stop-BtTui
 }
 
-Write-Host ''
-Write-Host '  Better Terminal closed.'
+if($closed){
+    Write-Host ''
+    Write-Host '  Better Terminal closed.'
+}
