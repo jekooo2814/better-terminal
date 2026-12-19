@@ -119,6 +119,14 @@ if(Test-Path -LiteralPath $ompExe){
     } catch {}
 }
 
+# Optional ffmpeg for animated video backgrounds (videos are converted to a looping GIF).
+if(!(Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)){
+    $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+    if($winget){
+        try { & $winget.Source install --id Gyan.FFmpeg -e --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null } catch {}
+    }
+}
+
 $config = Get-LainConfig $Root
 $theme = Find-LainTheme $Root $config.theme
 if(!$theme){

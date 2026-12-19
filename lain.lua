@@ -49,6 +49,29 @@ local function readFile(path)
     return data
 end
 
+local function replacePlain(text, needle, replacement)
+    local parts = {}
+    local start = 1
+    while true do
+        local i, j = string.find(text, needle, start, true)
+        if not i then break end
+        parts[#parts + 1] = text:sub(start, i - 1)
+        parts[#parts + 1] = replacement
+        start = j + 1
+    end
+    parts[#parts + 1] = text:sub(start)
+    return table.concat(parts)
+end
+
+local function expandDynamicCwd(text)
+    local cwd = os.getcwd() or ""
+    local leaf = cwd:match("([^\\/]+)[\\/]*$") or cwd
+    text = replacePlain(text, "%CD%", cwd)
+    text = replacePlain(text, "{cwd}", cwd)
+    text = replacePlain(text, "{folder}", leaf)
+    return text
+end
+
 local function pathLabel(style)
     local cwd = os.getcwd()
     if not cwd or cwd == "" then return "?" end
@@ -160,5 +183,5 @@ clink.onbeginedit(function()
         end
     end
 
-    if out ~= "" then io.write(out) end
+    if out ~= "" then io.write(expandDynamicCwd(out)) end
 end)

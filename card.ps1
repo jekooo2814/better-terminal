@@ -7,6 +7,7 @@ if(!(Test-Path -LiteralPath $palettePath)){
     throw 'palette.ps1 was not found. Run install.ps1 or ttheme first.'
 }
 . $palettePath
+. (Join-Path $PSScriptRoot 'core.ps1')
 $p = $LainPalette
 $e = [char]27
 $reset = $e + '[0m'

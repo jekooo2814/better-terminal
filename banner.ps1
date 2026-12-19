@@ -42,6 +42,10 @@ if(!$global:LainShown -and ![Console]::IsOutputRedirected){
     }
     if($cardFile -and (Test-Path -LiteralPath $cardFile)){
         $text = [IO.File]::ReadAllText($cardFile, [Text.Encoding]::UTF8)
+        $cwd = $PWD.Path
+        $leaf = Split-Path -Leaf $cwd
+        if(!$leaf){ $leaf = $cwd }
+        $text = $text.Replace('%CD%', $cwd).Replace('{cwd}', $cwd).Replace('{folder}', $leaf)
         Write-Host -NoNewline $text
         if($text.Length -gt 0 -and !$text.EndsWith("`n")){ Write-Host '' }
     }

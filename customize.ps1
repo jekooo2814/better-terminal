@@ -479,7 +479,9 @@ function Invoke-LainWallpaperEdit {
         $target = Set-LainWallpaperFile $script:Root $script:Config $file
         $script:Theme = Get-ActiveTheme
         if($target -and ([IO.Path]::GetFileName($target) -eq 'wallpaper-video-frame.png')){
-            $script:Message = 'Video background uses an extracted frame (Wallpaper and GIFs are used directly).'
+            $script:Message = 'Video background uses a static frame (ffmpeg missing). Install Gyan.FFmpeg for animation.'
+        } elseif($target -and ([IO.Path]::Extension($target) -eq '.gif')){
+            $script:Message = 'Animated GIF background set (moving in Windows Terminal and WezTerm).'
         } else {
             $script:Message = 'Custom background image set.'
         }

@@ -134,7 +134,7 @@ Threads=16
 RAM=15.3 GiB
 ```
 
-`{shell}` is replaced with `CMD` or `PowerShell`. Values can also use Windows environment variables and dynamic variables anywhere in `stats.txt`:
+`{shell}` is replaced with `CMD` or `PowerShell`. `%CD%`, `{cwd}` and `{folder}` are expanded live at each shell startup (current working directory / folder name). Values can also use Windows environment variables and dynamic variables anywhere in `stats.txt`:
 
 ```text
 Environment:  {env:USERNAME}   {env:USERPROFILE}   %PATH%   $env:TEMP
@@ -268,7 +268,7 @@ Both shells show the Git branch in repositories. The Oh My Posh prompt shows the
 
 The installer downloads the [Minecraft cherry grove wallpaper by PLAICraft](https://plaicraft.ai/bg_cherry_grove_frame.png), verifies its SHA-256 and creates a blurred copy with `background.ps1`. The window uses 65% opacity and the blurred wallpaper uses 36% opacity by default.
 
-Choose any custom background with **better-terminal** → **Background image / GIF / video** or `tcustomice` → **Wallpaper image**: it opens Windows Explorer's file picker. PNG, JPG, GIF and BMP images and GIFs are used directly; videos (MP4, WebM, MOV, MKV, AVI) use an extracted high-resolution frame (via ffmpeg when installed, otherwise the Windows thumbnail handler). Background image, opacity and video-frame settings are synced to both Windows Terminal and WezTerm. Clear the custom image with Left Arrow on the **Wallpaper image** row in `tcustomice` to return to the default cherry grove.
+Choose any custom background with **better-terminal** → **Background image / GIF / video** or `tcustomice` → **Wallpaper image**: it opens Windows Explorer's file picker. PNG, JPG, GIF and BMP images and animated GIFs are used directly and animate in Windows Terminal and WezTerm. Videos (MP4, WebM, MOV, MKV, AVI) are converted with ffmpeg into a looping animated GIF at `%LOCALAPPDATA%\BetterTerminal\media\wallpaper-animation.gif` so the background moves in both terminals. If ffmpeg is unavailable, the installer tries to install it with winget (`Gyan.FFmpeg`), and a static high-resolution frame is used as fallback. Background image, opacity and animation settings are synced to both Windows Terminal and WezTerm. Clear the custom image with Left Arrow on the **Wallpaper image** row in `tcustomice` to return to the default cherry grove.
 
 ## Roll back
 

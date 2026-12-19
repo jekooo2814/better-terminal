@@ -777,6 +777,23 @@ public static class LainShellThumb {
     throw 'Could not extract a video frame. Install ffmpeg or choose an image or GIF.'
 }
 
+function Convert-LainVideoToGif {
+    param([string]$VideoPath, [string]$Root)
+    $Root = Get-LainRoot $Root
+    $mediaDir = Join-Path $Root 'media'
+    New-Item -ItemType Directory -Path $mediaDir -Force | Out-Null
+    $target = Join-Path $mediaDir 'wallpaper-animation.gif'
+    $ffmpeg = Get-Command ffmpeg.exe -ErrorAction SilentlyContinue
+    if(!$ffmpeg){ throw 'Animated video backgrounds require ffmpeg. Install it with: winget install Gyan.FFmpeg' }
+    $filter = 'fps=10,scale=480:-1:flags=lanczos'
+    $ffArgs = @('-y','-loglevel','error','-stream_loop','-1','-t','4','-i',$VideoPath,'-vf',$filter,'-loop','0',$target)
+    & $ffmpeg.Source @ffArgs 2>$null
+    if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $target) -or ((Get-Item -LiteralPath $target).Length -lt 100)){
+        throw 'Could not convert the video to an animated GIF.'
+    }
+    return $target
+}
+
 function Set-LainWallpaperFile {
     param([string]$Root, $Config, [string]$Path)
     $Root = Get-LainRoot $Root
@@ -785,7 +802,11 @@ function Set-LainWallpaperFile {
     $videoExts = @('.mp4','.webm','.mov','.mkv','.avi','.m4v','.wmv','.flv','.mpg','.mpeg')
     $target = $full
     if($videoExts -contains $ext){
-        $target = Get-LainVideoFrame $full $Root
+        try {
+            $target = Convert-LainVideoToGif $full $Root
+        } catch {
+            $target = Get-LainVideoFrame $full $Root
+        }
     }
     $Config.terminal.wallpaperPath = $target
     $Config.terminal.wallpaper = $true
@@ -878,22 +899,37 @@ function Resolve-LainStatValue {
         $out = $out.Replace($token, $result)
     }
 
-    # Windows %VAR% and PowerShell $env:VAR references.
+    # Windows %VAR% references (%CD% is kept for runtime substitution in the terminal).
     for($i = 0; $i -lt 30; $i++){
-        if($out -match '%([A-Za-z_][A-Za-z0-9_]*)%'){
-            $token = $Matches[0]; $name = $Matches[1]
+        $envMatches = [regex]::Matches($out, '%([A-Za-z_][A-Za-z0-9_]*)%')
+        $changed = $false
+        foreach($m in $envMatches){
+            $name = $m.Groups[1].Value
+            if($name -ieq 'CD'){ continue }
             $val = [Environment]::GetEnvironmentVariable($name)
-            if($null -eq $val){ break }
-            $out = $out.Replace($token, $val)
-        } else { break }
+            if($null -ne $val){
+                $out = $out.Replace($m.Value, $val)
+                $changed = $true
+                break
+            }
+        }
+        if(!$changed){ break }
     }
+    # PowerShell $env:VAR references.
     for($i = 0; $i -lt 30; $i++){
-        if($out -match '\$env:([A-Za-z_][A-Za-z0-9_]*)'){
-            $token = $Matches[0]; $name = $Matches[1]
+        $envMatches = [regex]::Matches($out, '\$env:([A-Za-z_][A-Za-z0-9_]*)')
+        $changed = $false
+        foreach($m in $envMatches){
+            $name = $m.Groups[1].Value
+            if($name -ieq 'CD'){ continue }
             $val = [Environment]::GetEnvironmentVariable($name)
-            if($null -eq $val){ break }
-            $out = $out.Replace($token, $val)
-        } else { break }
+            if($null -ne $val){
+                $out = $out.Replace($m.Value, $val)
+                $changed = $true
+                break
+            }
+        }
+        if(!$changed){ break }
     }
 
     # {token} and {token:argument} placeholders for Windows variables, dates and system info.
