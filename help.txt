@@ -1,0 +1,5 @@
+  gs        Git status and branch       gd         Git diff
+  gb        Branches                    glog       Last 15 commits
+  cwd       Current directory           ..         Up one level (CMD)
+  ttheme     Theme picker                tcustomice  Personalization menu
+  gitHelp   This help

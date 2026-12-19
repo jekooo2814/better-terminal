@@ -2,5 +2,5 @@ gs=git status -sb $*
 gd=git diff $*
 gb=git branch $*
 glog=git log --graph --oneline --decorate -15 $*
-ruta=cd
+pwd=cd
 ..=cd ..

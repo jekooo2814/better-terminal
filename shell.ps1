@@ -2,35 +2,109 @@ function global:gs { git status -sb @args }
 function global:gd { git diff @args }
 function global:gb { git branch @args }
 function global:glog { git log --graph --oneline --decorate -15 @args }
-function global:ruta { $PWD.Path }
-function global:ayudaGit { Get-Content "$env:LOCALAPPDATA\LainTerminal\ayuda.txt" }
+function global:cwd { $PWD.Path }
+function global:gitHelp { Get-Content "$env:LOCALAPPDATA\LainTerminal\help.txt" }
+function global:ttheme { & "$env:LOCALAPPDATA\LainTerminal\theme.ps1" @args }
+function global:tcustomice { & "$env:LOCALAPPDATA\LainTerminal\customize.ps1" @args }
+function global:tcustomize { & "$env:LOCALAPPDATA\LainTerminal\customize.ps1" @args }
+
 function global:prompt {
     $ok = $?
     $previous = $global:LASTEXITCODE
-    if(!$global:LainShown){ & "$env:LOCALAPPDATA\LainTerminal\banner.ps1" }
-    $e=[char]27
-    $branch=$null
-    if ($PWD.Provider.Name -eq "FileSystem" -and (Get-Command git.exe -ErrorAction SilentlyContinue)) {
+    $root = Join-Path $env:LOCALAPPDATA 'LainTerminal'
+    if(Test-Path (Join-Path $root 'palette.ps1')){
+        . (Join-Path $root 'palette.ps1')
+    }
+    if(!$LainPalette){
+        $LainPalette = @{
+            User='207;170;255'; UserText='28;34;50'; Branch='255;238;144'; BranchText='28;34;50'
+            Path='47;110;117'; PathText='232;255;252'; Status='106;54;166'; StatusText='255;249;255'
+            Clock='58;47;85'; ClockText='232;223;255'; Fail='199;67;107'; FailText='255;255;255'
+            Mark='114;247;218'; Cursor='139;233;181'
+        }
+    }
+    if(!$LainOptions){
+        $LainOptions = @{
+            ShowUser=$true; ShowBranch=$true; ShowPath=$false; ShowClock=$false
+            ShowStatus=$true; ShowBanner=$true; PathStyle='leaf'; FontFamily='Monocraft, Wired Pixel'
+        }
+    }
+    if(!$global:LainShown){ & (Join-Path $root 'banner.ps1') }
+    $e = [char]27
+    $cap = [string][char]0xe0b6
+    $arrow = [string][char]0xe0b0
+    $branchIcon = [string][char]0xe0a0
+
+    $branch = $null
+    if ($PWD.Provider.Name -eq 'FileSystem' -and (Get-Command git.exe -ErrorAction SilentlyContinue)) {
         $branch = git.exe -C $PWD.Path symbolic-ref --short -q HEAD 2>$null
         if (!$branch -and $LASTEXITCODE -eq 1) {
             $branch = git.exe -C $PWD.Path rev-parse --short HEAD 2>$null
         }
     }
-    $global:LASTEXITCODE=$previous
-    $rose='207;170;255'
-    $gold='255;238;144'
-    $blue='106;54;166'
-    $ink='28;34;50'
-    $arrow=[char]0xe0b0
-    $out="$e[0;38;2;"+$rose+"m$([char]0xe0b6)$e[48;2;"+$rose+";38;2;"+$ink+"m $env:USERNAME "
-    $prev=$rose
-    if($branch){
-        $out+="$e[38;2;"+$rose+";48;2;"+$gold+"m$arrow$e[38;2;"+$ink+"m $([char]0xe0a0) $branch "
-        $prev=$gold
+    $global:LASTEXITCODE = $previous
+
+    $segments = @()
+    if($LainOptions.ShowUser){
+        $segments += [pscustomobject]@{ Bg = [string]$LainPalette.User; Fg = [string]$LainPalette.UserText; Text = [string]$env:USERNAME }
     }
-    $status=if($ok){'$'}else{'$!'}
-    $out+="$e[38;2;"+$prev+";48;2;"+$blue+"m$arrow$e[38;2;"+"255;249;255m $status $e[0;38;2;"+$blue+"m$arrow$e[0m"
+    if($LainOptions.ShowBranch -and $branch){
+        $segments += [pscustomobject]@{ Bg = [string]$LainPalette.Branch; Fg = [string]$LainPalette.BranchText; Text = ($branchIcon + ' ' + $branch) }
+    }
+    if($LainOptions.ShowPath){
+        $pathLabel = '?'
+        if($PWD.Provider.Name -eq 'FileSystem'){
+            $full = $PWD.Path
+            $homePath = [Environment]::GetFolderPath('UserProfile')
+            $style = [string]$LainOptions.PathStyle
+            if(!$style){ $style = 'leaf' }
+            if($style -eq 'full'){
+                if($homePath -and $full.StartsWith($homePath, [StringComparison]::OrdinalIgnoreCase)){
+                    $pathLabel = '~' + $full.Substring($homePath.Length).Replace('\','/')
+                    if($pathLabel -eq '~/'){ $pathLabel = '~' }
+                } else {
+                    $pathLabel = $full
+                }
+            } else {
+                if($homePath -and $full -eq $homePath){
+                    $pathLabel = '~'
+                } else {
+                    $leaf = Split-Path -Leaf $full
+                    if(!$leaf){ $leaf = $full.TrimEnd('\') }
+                    $pathLabel = $leaf
+                }
+            }
+        }
+        $segments += [pscustomobject]@{ Bg = [string]$LainPalette.Path; Fg = [string]$LainPalette.PathText; Text = $pathLabel }
+    }
+    if($LainOptions.ShowClock){
+        $segments += [pscustomobject]@{ Bg = [string]$LainPalette.Clock; Fg = [string]$LainPalette.ClockText; Text = (Get-Date -Format 'HH:mm') }
+    }
+    if($LainOptions.ShowStatus){
+        if($ok){
+            $segments += [pscustomobject]@{ Bg = [string]$LainPalette.Status; Fg = [string]$LainPalette.StatusText; Text = '$' }
+        } else {
+            $segments += [pscustomobject]@{ Bg = [string]$LainPalette.Fail; Fg = [string]$LainPalette.FailText; Text = '$!' }
+        }
+    }
+
+    $out = ''
+    if($segments.Count -gt 0){
+        $first = $segments[0]
+        $out += $e + '[0;38;2;' + $first.Bg + 'm' + $cap
+        $out += $e + '[48;2;' + $first.Bg + ';38;2;' + $first.Fg + 'm ' + $first.Text + ' '
+        $prev = $first.Bg
+        for($i = 1; $i -lt $segments.Count; $i++){
+            $seg = $segments[$i]
+            $out += $e + '[38;2;' + $prev + ';48;2;' + $seg.Bg + 'm' + $arrow
+            $out += $e + '[38;2;' + $seg.Fg + 'm ' + $seg.Text + ' '
+            $prev = $seg.Bg
+        }
+        $out += $e + '[0;38;2;' + $prev + 'm' + $arrow + $e + '[0m'
+    }
     Write-Host $out
-    Write-Host "$e[36m$([char]0x25cf) $e[92m>$e[0m" -NoNewline
+    $line = $e + '[0;38;2;' + [string]$LainPalette.Mark + 'm' + [char]0x25cf + ' '
+    $line += $e + '[0;38;2;' + [string]$LainPalette.Cursor + 'm>' + $e + '[0m'
+    Write-Host $line -NoNewline
     ' '
 }
