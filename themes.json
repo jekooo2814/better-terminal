@@ -1,0 +1,556 @@
+{
+  "themes": [
+    {
+      "name": "Lain Glass",
+      "description": "Violet glass with rose and gold accents.",
+      "scheme": {
+        "name": "Lain Glass",
+        "background": "#100E1D",
+        "foreground": "#E1E3FA",
+        "cursorColor": "#72F7DA",
+        "selectionBackground": "#4A3B63",
+        "black": "#1C1728",
+        "red": "#F0718A",
+        "green": "#8BE9B5",
+        "yellow": "#FFEE90",
+        "blue": "#8C7BFF",
+        "purple": "#CFAAFF",
+        "cyan": "#72F7DA",
+        "white": "#E1E3FA",
+        "brightBlack": "#6B628A",
+        "brightRed": "#FF8FA3",
+        "brightGreen": "#A7F7CE",
+        "brightYellow": "#FFF6B0",
+        "brightBlue": "#B2A6FF",
+        "brightPurple": "#E4C8FF",
+        "brightCyan": "#9CFFF0",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Lain Glass",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#88717FFF",
+          "unfocusedFrame": "#88717FFF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#573E51BC",
+          "unfocusedBackground": "#573E51BC"
+        },
+        "tab": {
+          "background": "#7D6576FF",
+          "unfocusedBackground": "#7D6576FF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#CFAAFF",
+        "userText": "#1C2232",
+        "branch": "#FFEE90",
+        "branchText": "#1C2232",
+        "path": "#2F6E75",
+        "pathText": "#E8FFFC",
+        "status": "#6A36A6",
+        "statusText": "#FFF9FF",
+        "clock": "#3A2F55",
+        "clockText": "#E8DFFF",
+        "fail": "#C7436B",
+        "failText": "#FFFFFF",
+        "mark": "#72F7DA",
+        "cursor": "#8BE9B5"
+      },
+      "card": {
+        "name": "#E8CEFF",
+        "label": "#7ADDCE",
+        "text": "#E0E5E7",
+        "dim": "#8697A0",
+        "art": "#130D1B",
+        "swatches": ["#49525E", "#DD697C", "#80CCA0", "#F2CE7C", "#77ACDE", "#C995D4", "#72CBC4", "#D2DBDC"]
+      }
+    },
+    {
+      "name": "Sakura",
+      "description": "Dark plum with cherry blossom pink.",
+      "scheme": {
+        "name": "Sakura",
+        "background": "#1A1016",
+        "foreground": "#F6E7EE",
+        "cursorColor": "#FFB7D5",
+        "selectionBackground": "#5C3B52",
+        "black": "#2B1A25",
+        "red": "#E85A7A",
+        "green": "#9ED7A8",
+        "yellow": "#F6D58A",
+        "blue": "#8FA8E8",
+        "purple": "#F29BC4",
+        "cyan": "#8FD5D8",
+        "white": "#F6E7EE",
+        "brightBlack": "#7A5669",
+        "brightRed": "#FF7E98",
+        "brightGreen": "#B9ECC0",
+        "brightYellow": "#FFE6AC",
+        "brightBlue": "#B3C4FF",
+        "brightPurple": "#FFC0DC",
+        "brightCyan": "#B6F0F0",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Sakura",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#9A637FFF",
+          "unfocusedFrame": "#9A637FFF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#5A3348C0",
+          "unfocusedBackground": "#5A3348C0"
+        },
+        "tab": {
+          "background": "#85506CFF",
+          "unfocusedBackground": "#85506CFF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#F29BC4",
+        "userText": "#2B1320",
+        "branch": "#F6D58A",
+        "branchText": "#2B1320",
+        "path": "#3E6B7A",
+        "pathText": "#F0FCFF",
+        "status": "#7A3F73",
+        "statusText": "#FFF4FA",
+        "clock": "#4A2A44",
+        "clockText": "#FFE4F0",
+        "fail": "#D44A6A",
+        "failText": "#FFFFFF",
+        "mark": "#FFB7D5",
+        "cursor": "#B9ECC0"
+      },
+      "card": {
+        "name": "#FFC0DC",
+        "label": "#8FD5D8",
+        "text": "#F6E7EE",
+        "dim": "#B08CA0",
+        "art": "#24121C",
+        "swatches": ["#6B3A52", "#F29BC4", "#FFE1EC", "#9ED7A8", "#F6D58A", "#8FA8E8", "#8FD5D8", "#FFB7D5"]
+      }
+    },
+    {
+      "name": "Mint",
+      "description": "Deep green with bright mint phosphor.",
+      "scheme": {
+        "name": "Mint",
+        "background": "#081711",
+        "foreground": "#DDF7EA",
+        "cursorColor": "#7CFFC4",
+        "selectionBackground": "#1E4A3A",
+        "black": "#0E231B",
+        "red": "#FF7A8A",
+        "green": "#7CFFC4",
+        "yellow": "#F2E08A",
+        "blue": "#6FD0FF",
+        "purple": "#B79CFF",
+        "cyan": "#5FFFE0",
+        "white": "#DDF7EA",
+        "brightBlack": "#4E7A6B",
+        "brightRed": "#FF9AA6",
+        "brightGreen": "#A8FFD9",
+        "brightYellow": "#FFF2B0",
+        "brightBlue": "#9BE2FF",
+        "brightPurple": "#D6C6FF",
+        "brightCyan": "#9CFFF0",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Mint",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#3F8E75FF",
+          "unfocusedFrame": "#3F8E75FF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#1F4639C0",
+          "unfocusedBackground": "#1F4639C0"
+        },
+        "tab": {
+          "background": "#2F6D58FF",
+          "unfocusedBackground": "#2F6D58FF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#7CFFC4",
+        "userText": "#082018",
+        "branch": "#F2E08A",
+        "branchText": "#082018",
+        "path": "#1E6F7A",
+        "pathText": "#E8FFFC",
+        "status": "#1D5C4A",
+        "statusText": "#F0FFF8",
+        "clock": "#17473C",
+        "clockText": "#D9FFF0",
+        "fail": "#B83A57",
+        "failText": "#FFFFFF",
+        "mark": "#5FFFE0",
+        "cursor": "#A8FFD9"
+      },
+      "card": {
+        "name": "#A8FFD9",
+        "label": "#7CFFC4",
+        "text": "#DDF7EA",
+        "dim": "#8AB5A5",
+        "art": "#0B2219",
+        "swatches": ["#1E4639", "#3F8E75", "#7CFFC4", "#5FFFE0", "#F2E08A", "#6FD0FF", "#B79CFF", "#DDF7EA"]
+      }
+    },
+    {
+      "name": "Amber",
+      "description": "Warm charcoal with amber CRT glow.",
+      "scheme": {
+        "name": "Amber",
+        "background": "#17110A",
+        "foreground": "#F5E9D6",
+        "cursorColor": "#FFB454",
+        "selectionBackground": "#4D3520",
+        "black": "#2A1F14",
+        "red": "#F07167",
+        "green": "#A8C66C",
+        "yellow": "#FFC857",
+        "blue": "#7FB7D9",
+        "purple": "#D9A066",
+        "cyan": "#7FD1C1",
+        "white": "#F5E9D6",
+        "brightBlack": "#80694F",
+        "brightRed": "#FF9385",
+        "brightGreen": "#C4E08A",
+        "brightYellow": "#FFDD8A",
+        "brightBlue": "#A6D4F0",
+        "brightPurple": "#F5C28C",
+        "brightCyan": "#A8EDE0",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Amber",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#9A6B3FFF",
+          "unfocusedFrame": "#9A6B3FFF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#4D3520C0",
+          "unfocusedBackground": "#4D3520C0"
+        },
+        "tab": {
+          "background": "#75512EFF",
+          "unfocusedBackground": "#75512EFF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#FFC857",
+        "userText": "#2A1608",
+        "branch": "#F5C28C",
+        "branchText": "#2A1608",
+        "path": "#5B7C3A",
+        "pathText": "#F5FFE8",
+        "status": "#B5561F",
+        "statusText": "#FFF8F0",
+        "clock": "#5B3A18",
+        "clockText": "#FFEBD0",
+        "fail": "#B33A3A",
+        "failText": "#FFFFFF",
+        "mark": "#FFB454",
+        "cursor": "#C4E08A"
+      },
+      "card": {
+        "name": "#FFDD8A",
+        "label": "#FFB454",
+        "text": "#F5E9D6",
+        "dim": "#B8A68E",
+        "art": "#221709",
+        "swatches": ["#4D3520", "#9A6B3F", "#FFC857", "#FFB454", "#F07167", "#A8C66C", "#7FB7D9", "#F5E9D6"]
+      }
+    },
+    {
+      "name": "Ocean",
+      "description": "Midnight blue with cyan highlights.",
+      "scheme": {
+        "name": "Ocean",
+        "background": "#07111F",
+        "foreground": "#DCEBFA",
+        "cursorColor": "#64D8FF",
+        "selectionBackground": "#1C3D5C",
+        "black": "#0C1D30",
+        "red": "#FF6B81",
+        "green": "#6FE3A1",
+        "yellow": "#FFD479",
+        "blue": "#64B5FF",
+        "purple": "#B59CFF",
+        "cyan": "#64D8FF",
+        "white": "#DCEBFA",
+        "brightBlack": "#52708F",
+        "brightRed": "#FF93A3",
+        "brightGreen": "#9BFFC4",
+        "brightYellow": "#FFE6A8",
+        "brightBlue": "#9BD5FF",
+        "brightPurple": "#D5C4FF",
+        "brightCyan": "#9CEEFF",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Ocean",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#3F6FA0FF",
+          "unfocusedFrame": "#3F6FA0FF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#173252C0",
+          "unfocusedBackground": "#173252C0"
+        },
+        "tab": {
+          "background": "#2B5480FF",
+          "unfocusedBackground": "#2B5480FF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#64D8FF",
+        "userText": "#07111F",
+        "branch": "#FFD479",
+        "branchText": "#07111F",
+        "path": "#3D7E9A",
+        "pathText": "#E8FBFF",
+        "status": "#2456A6",
+        "statusText": "#F0F7FF",
+        "clock": "#1A3866",
+        "clockText": "#DCEEFF",
+        "fail": "#B23A56",
+        "failText": "#FFFFFF",
+        "mark": "#64D8FF",
+        "cursor": "#9BFFC4"
+      },
+      "card": {
+        "name": "#9BD5FF",
+        "label": "#64D8FF",
+        "text": "#DCEBFA",
+        "dim": "#89A4BF",
+        "art": "#0A1B2E",
+        "swatches": ["#173252", "#3F6FA0", "#64B5FF", "#64D8FF", "#6FE3A1", "#FFD479", "#B59CFF", "#DCEBFA"]
+      }
+    },
+    {
+      "name": "Crimson",
+      "description": "Blackened rose with ember red accents.",
+      "scheme": {
+        "name": "Crimson",
+        "background": "#160B0E",
+        "foreground": "#F8E5E9",
+        "cursorColor": "#FF6B6B",
+        "selectionBackground": "#4E1F2A",
+        "black": "#2A1218",
+        "red": "#FF6B6B",
+        "green": "#9BD68C",
+        "yellow": "#F2C879",
+        "blue": "#8FA8F0",
+        "purple": "#E28CB8",
+        "cyan": "#86D6D6",
+        "white": "#F8E5E9",
+        "brightBlack": "#80505C",
+        "brightRed": "#FF9494",
+        "brightGreen": "#BEE8B2",
+        "brightYellow": "#FFE0A0",
+        "brightBlue": "#B5C8FF",
+        "brightPurple": "#F5B6D2",
+        "brightCyan": "#B0F0F0",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Crimson",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#9E4757FF",
+          "unfocusedFrame": "#9E4757FF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#4E1F2AC0",
+          "unfocusedBackground": "#4E1F2AC0"
+        },
+        "tab": {
+          "background": "#783240FF",
+          "unfocusedBackground": "#783240FF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#FF8A8A",
+        "userText": "#2A0F15",
+        "branch": "#F2C879",
+        "branchText": "#2A0F15",
+        "path": "#3E7A56",
+        "pathText": "#EFFFF2",
+        "status": "#7B2340",
+        "statusText": "#FFF3F6",
+        "clock": "#551E2D",
+        "clockText": "#FFE4EA",
+        "fail": "#D14B4B",
+        "failText": "#FFFFFF",
+        "mark": "#FF6B6B",
+        "cursor": "#BEE8B2"
+      },
+      "card": {
+        "name": "#F5B6D2",
+        "label": "#FF8A8A",
+        "text": "#F8E5E9",
+        "dim": "#C49BA4",
+        "art": "#241015",
+        "swatches": ["#4E1F2A", "#9E4757", "#FF6B6B", "#F2C879", "#9BD68C", "#8FA8F0", "#E28CB8", "#F8E5E9"]
+      }
+    },
+    {
+      "name": "Mono",
+      "description": "Undistracted grayscale for long sessions.",
+      "scheme": {
+        "name": "Mono",
+        "background": "#0B0B0C",
+        "foreground": "#E6E6E6",
+        "cursorColor": "#FFFFFF",
+        "selectionBackground": "#3A3A3D",
+        "black": "#1E1E20",
+        "red": "#D6A0A0",
+        "green": "#B8C6B0",
+        "yellow": "#D6C99A",
+        "blue": "#A6B4C8",
+        "purple": "#C8B4C8",
+        "cyan": "#AFC8C8",
+        "white": "#E6E6E6",
+        "brightBlack": "#6E6E73",
+        "brightRed": "#F0C4C4",
+        "brightGreen": "#D6E0CE",
+        "brightYellow": "#F0E6BE",
+        "brightBlue": "#C8D4E4",
+        "brightPurple": "#E4D4E4",
+        "brightCyan": "#D0E4E4",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Mono",
+        "window": {
+          "applicationTheme": "dark",
+          "frame": "#66666EFF",
+          "unfocusedFrame": "#66666EFF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#26262BD0",
+          "unfocusedBackground": "#26262BD0"
+        },
+        "tab": {
+          "background": "#414147FF",
+          "unfocusedBackground": "#414147FF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#D0D0D6",
+        "userText": "#111113",
+        "branch": "#F0E6BE",
+        "branchText": "#111113",
+        "path": "#A6B4C8",
+        "pathText": "#111113",
+        "status": "#55555E",
+        "statusText": "#F5F5F5",
+        "clock": "#333338",
+        "clockText": "#E8E8E8",
+        "fail": "#8A4A55",
+        "failText": "#FFFFFF",
+        "mark": "#FFFFFF",
+        "cursor": "#D6E0CE"
+      },
+      "card": {
+        "name": "#FFFFFF",
+        "label": "#C8C8CE",
+        "text": "#E6E6E6",
+        "dim": "#94949A",
+        "art": "#171719",
+        "swatches": ["#26262B", "#414147", "#66666E", "#94949A", "#C8C8CE", "#E6E6E6", "#FFFFFF", "#D0D0D6"]
+      }
+    },
+    {
+      "name": "Paper",
+      "description": "Warm light paper with violet ink.",
+      "scheme": {
+        "name": "Paper",
+        "background": "#F4EEE4",
+        "foreground": "#2A2533",
+        "cursorColor": "#7C4DC4",
+        "selectionBackground": "#DFCFF2",
+        "black": "#2A2533",
+        "red": "#C2455E",
+        "green": "#3D8F6A",
+        "yellow": "#B0841C",
+        "blue": "#4B5FC4",
+        "purple": "#7C4DC4",
+        "cyan": "#2E8794",
+        "white": "#F4EEE4",
+        "brightBlack": "#7A7188",
+        "brightRed": "#D9667E",
+        "brightGreen": "#55AD86",
+        "brightYellow": "#C99E36",
+        "brightBlue": "#6B7EE0",
+        "brightPurple": "#9C6FE0",
+        "brightCyan": "#4BA9B7",
+        "brightWhite": "#FFFFFF"
+      },
+      "window": {
+        "name": "Paper",
+        "window": {
+          "applicationTheme": "light",
+          "frame": "#C9B6D9FF",
+          "unfocusedFrame": "#C9B6D9FF",
+          "useMica": false
+        },
+        "tabRow": {
+          "background": "#D9C7E8E0",
+          "unfocusedBackground": "#D9C7E8E0"
+        },
+        "tab": {
+          "background": "#EFE3F7FF",
+          "unfocusedBackground": "#EFE3F7FF",
+          "showCloseButton": "never"
+        }
+      },
+      "prompt": {
+        "user": "#6A36A6",
+        "userText": "#FFF9FF",
+        "branch": "#D9A23A",
+        "branchText": "#241505",
+        "path": "#2E8794",
+        "pathText": "#F2FFFE",
+        "status": "#B24592",
+        "statusText": "#FFF4FB",
+        "clock": "#6B5B8E",
+        "clockText": "#F8F2FF",
+        "fail": "#B83A4E",
+        "failText": "#FFFFFF",
+        "mark": "#7C4DC4",
+        "cursor": "#3D8F6A"
+      },
+      "card": {
+        "name": "#7C4DC4",
+        "label": "#2E8794",
+        "text": "#2A2533",
+        "dim": "#7A7188",
+        "art": "#2F2540",
+        "swatches": ["#6A36A6", "#7C4DC4", "#B24592", "#D9A23A", "#3D8F6A", "#2E8794", "#4B5FC4", "#C9B6D9"]
+      }
+    }
+  ]
+}

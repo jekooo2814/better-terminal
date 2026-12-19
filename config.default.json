@@ -1,0 +1,34 @@
+{
+  "theme": "Lain Glass",
+  "terminal": {
+    "launchMode": "focus",
+    "showTabs": false,
+    "opacity": 65,
+    "wallpaper": true,
+    "wallpaperPath": "",
+    "backgroundOpacity": 36,
+    "acrylic": false,
+    "fontFamily": "Monocraft, Wired Pixel",
+    "fontSize": 12,
+    "cursorShape": "filledBox",
+    "padding": "14, 10, 14, 10",
+    "hideScrollbar": true,
+    "columns": 105,
+    "rows": 38,
+    "copyOnSelect": true,
+    "focusFollowMouse": true,
+    "alwaysOnTop": false,
+    "disableAnimations": false
+  },
+  "prompt": {
+    "showUser": true,
+    "showBranch": true,
+    "showPath": false,
+    "pathStyle": "leaf",
+    "showClock": false,
+    "showStatus": true
+  },
+  "shell": {
+    "showBanner": true
+  }
+}
