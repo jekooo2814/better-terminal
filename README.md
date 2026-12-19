@@ -7,26 +7,22 @@ A theme and personalization pack for **Windows Terminal** and **WezTerm**, with 
 Anyone with Node.js 18+ on Windows can install or update everything with one command:
 
 ```powershell
-npx github:jekooo2814/better-terminal
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz
 ```
 
-Once the npm package is published (same package in this repo), the shorter form works too:
+Once the package is also published to the npm registry, the shorter form works too (`npx better-terminal`).
+
+Other CLI shortcuts (replace the URL with `better-terminal` after npm publish):
 
 ```powershell
-npx better-terminal
-```
-
-Other CLI shortcuts:
-
-```powershell
-npx github:jekooo2814/better-terminal theme            # theme picker
-npx github:jekooo2814/better-terminal theme Sakura     # switch theme by name
-npx github:jekooo2814/better-terminal customize        # full personalization menu
-npx github:jekooo2814/better-terminal art .\art.txt    # set custom ASCII/ANSI welcome art
-npx github:jekooo2814/better-terminal wallpaper .\bg.png # set custom background image
-npx github:jekooo2814/better-terminal show             # print current config
-npx github:jekooo2814/better-terminal reset            # restore defaults
-npx github:jekooo2814/better-terminal doctor           # show install and config locations
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz theme
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz theme Sakura
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz customize
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz art .\art.txt
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz wallpaper .\bg.png
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz show
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz reset
+npx https://github.com/jekooo2814/better-terminal/releases/latest/download/better-terminal.tgz doctor
 ```
 
 Close and reopen Windows Terminal and WezTerm after installing. The npm installer sets up Windows Terminal, PowerShell, Command Prompt (Clink), WezTerm and the bundled fonts; it still needs internet access for the first Monocraft, Clink and wallpaper downloads. It creates `%LOCALAPPDATA%\LainTerminal`, keeping your `config.json`, `themes.user.json` and backups on updates.
