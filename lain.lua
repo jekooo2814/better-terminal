@@ -17,10 +17,16 @@ local function fallbackPalette()
             fail = "199;67;107", failText = "255;255;255",
             mark = "114;247;218", cursor = "139;233;181"
         },
+        card = {
+            name = "232;206;255", label = "122;221;206",
+            text = "224;229;231", dim = "134;151;160", art = "19;13;27"
+        },
         options = {
             showUser = true, showBranch = true, showPath = false,
             showClock = false, showStatus = true, showBanner = true,
-            pathStyle = "leaf"
+            welcomeShowLain = true, welcomeShowStats = true,
+            welcomeShowClock = true, welcomeShowDate = true,
+            welcomeArtFile = "", pathStyle = "leaf"
         }
     }
 end
@@ -99,17 +105,72 @@ function filter:filter(prompt)
     return out .. "\n" .. fg(p.mark) .. "● " .. fg(p.cursor) .. ">" .. e .. "0m ", false
 end
 
+local weekdays = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local months = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" }
+
+local function formatDate()
+    local t = os.date("*t")
+    return string.format("%s, %02d %s %04d", weekdays[t.wday], t.day, months[t.month], t.year)
+end
+
+local function readFile(path)
+    if not path or path == "" then return nil end
+    local f = io.open(path, "rb")
+    if not f then return nil end
+    local data = f:read("*a")
+    f:close()
+    return data
+end
+
 local first = true
 clink.onbeginedit(function()
     if not first then return end
     first = false
     local data = loadPalette()
-    if not data.options.showBanner then return end
+    local o = data.options
+    if not o.showBanner then return end
     if console.getwidth() < 74 or console.getheight() < 23 then return end
-    local f = io.open((os.getenv("LOCALAPPDATA") or ".") .. "\\LainTerminal\\CMD.ans", "r")
-    if f then
-        local contents = f:read("*a")
-        f:close()
-        io.write(contents)
+
+    local root = (os.getenv("LOCALAPPDATA") or ".") .. "\\LainTerminal\\"
+    local out = ""
+
+    if o.welcomeArtFile and o.welcomeArtFile ~= "" then
+        local art = readFile(o.welcomeArtFile)
+        if art then
+            out = out .. art
+            if art:sub(-1) ~= "\n" then out = out .. "\n" end
+        end
     end
+
+    local cardFile = nil
+    if o.welcomeShowLain ~= false then
+        cardFile = root .. "CMD.ans"
+    elseif o.welcomeShowStats ~= false then
+        cardFile = root .. "stats.ans"
+    end
+    if cardFile then
+        local card = readFile(cardFile)
+        if card then
+            out = out .. card
+            if card:sub(-1) ~= "\n" then out = out .. "\n" end
+        end
+    end
+
+    if o.welcomeShowClock or o.welcomeShowDate then
+        local card = data.card or {}
+        local line = "  "
+        local has = false
+        if o.welcomeShowClock then
+            line = line .. fg(card.name or "232;206;255") .. os.date("%H:%M")
+            has = true
+        end
+        if o.welcomeShowDate then
+            if has then line = line .. "  " end
+            line = line .. fg(card.dim or "134;151;160") .. formatDate()
+            has = true
+        end
+        if has then out = out .. line .. e .. "0m\n" end
+    end
+
+    if out ~= "" then io.write(out) end
 end)

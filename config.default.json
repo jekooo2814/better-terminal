@@ -29,6 +29,11 @@
     "showStatus": true
   },
   "shell": {
-    "showBanner": true
+    "showBanner": true,
+    "welcomeShowLain": true,
+    "welcomeShowStats": true,
+    "welcomeShowClock": true,
+    "welcomeShowDate": true,
+    "welcomeArtFile": ""
   }
 }

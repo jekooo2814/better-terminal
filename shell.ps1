@@ -36,10 +36,27 @@ function global:prompt {
     $branchIcon = [string][char]0xe0a0
 
     $branch = $null
-    if ($PWD.Provider.Name -eq 'FileSystem' -and (Get-Command git.exe -ErrorAction SilentlyContinue)) {
-        $branch = git.exe -C $PWD.Path symbolic-ref --short -q HEAD 2>$null
-        if (!$branch -and $LASTEXITCODE -eq 1) {
-            $branch = git.exe -C $PWD.Path rev-parse --short HEAD 2>$null
+    if ($PWD.Provider.Name -eq 'FileSystem') {
+        if(!$global:LainGitChecked){
+            $global:LainGitChecked = $true
+            $gitCmd = Get-Command git.exe -ErrorAction SilentlyContinue
+            if($gitCmd){ $global:LainGitExe = $gitCmd.Source }
+        }
+        if($global:LainGitExe){
+            $probe = $PWD.Path
+            $inRepo = $false
+            for($depth = 0; $depth -lt 24 -and $probe; $depth++){
+                if(Test-Path -LiteralPath (Join-Path $probe '.git')){ $inRepo = $true; break }
+                $parent = Split-Path -Parent $probe
+                if(!$parent -or $parent -eq $probe){ break }
+                $probe = $parent
+            }
+            if($inRepo){
+                $branch = & $global:LainGitExe -C $PWD.Path symbolic-ref --short -q HEAD 2>$null
+                if (!$branch -and $LASTEXITCODE -eq 1) {
+                    $branch = & $global:LainGitExe -C $PWD.Path rev-parse --short HEAD 2>$null
+                }
+            }
         }
     }
     $global:LASTEXITCODE = $previous

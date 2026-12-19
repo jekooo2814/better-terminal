@@ -65,7 +65,7 @@ if(!$monoValue -or !(Test-Path -LiteralPath $mono)){
 $files = @(
     'portrait.txt','portrait2.txt','view1.ans','view2.ans','banner.ps1','help.txt',
     'shell.ps1','startup.cmd','macros.txt','lain.txt','card.ps1','themes.json',
-    'config.default.json','core.ps1','theme.ps1','customize.ps1','OFL.txt'
+    'config.default.json','core.ps1','theme.ps1','customize.ps1','wezterm.lua','OFL.txt','LICENSE'
 )
 foreach($file in $files){
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $Root -Force

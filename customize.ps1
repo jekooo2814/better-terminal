@@ -1,4 +1,4 @@
-param([switch]$Reset, [switch]$Show)
+param([switch]$Reset, [switch]$Show, [string]$ArtFile, [string]$WallpaperFile)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'core.ps1')
 
@@ -19,6 +19,29 @@ function Get-ActiveTheme {
 
 $script:Theme = Get-ActiveTheme
 
+if($WallpaperFile){
+    $candidate = [Environment]::ExpandEnvironmentVariables($WallpaperFile.Trim().Trim('"'))
+    if(Test-Path -LiteralPath $candidate){
+        $script:Config.terminal.wallpaperPath = (Resolve-Path -LiteralPath $candidate).Path
+        Invoke-LainApply $script:Root $script:Config $script:Theme -SaveConfig
+        Write-Host ('Custom wallpaper set: ' + $script:Config.terminal.wallpaperPath)
+    } else {
+        Write-Host ('File not found: ' + $candidate)
+    }
+    return
+}
+if($ArtFile){
+    $candidate = [Environment]::ExpandEnvironmentVariables($ArtFile.Trim().Trim('"'))
+    if(Test-Path -LiteralPath $candidate){
+        $script:Config.shell.welcomeArtFile = (Resolve-Path -LiteralPath $candidate).Path
+        Invoke-LainApply $script:Root $script:Config $script:Theme -SaveConfig
+        Write-Host ('Custom welcome art set: ' + $script:Config.shell.welcomeArtFile)
+    } else {
+        Write-Host ('File not found: ' + $candidate)
+    }
+    return
+}
+
 if($Reset){
     $script:Config = Get-LainDefaultConfig $script:Root
     $script:Theme = Get-ActiveTheme
@@ -31,7 +54,7 @@ if($Show){
     return
 }
 if([Console]::IsInputRedirected -or [Console]::IsOutputRedirected){
-    Write-Host 'The interactive menu needs a console. Use tcustomice -Show or tcustomice -Reset, or run it inside Windows Terminal.'
+    Write-Host 'The interactive menu needs a console. Use tcustomice -Show, tcustomice -Reset, tcustomice -ArtFile <path> or tcustomice -WallpaperFile <path>, or run it inside Windows Terminal.'
     return
 }
 
@@ -57,8 +80,14 @@ $script:Rows = @(
     [pscustomobject]@{ Kind='item'; Key='disableAnimations'; Label='Disable animations'; Scope='terminal'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='copyOnSelect'; Label='Copy on select'; Scope='terminal'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='focusFollowMouse'; Label='Focus follows mouse'; Scope='terminal'; Type='bool' },
+    [pscustomobject]@{ Kind='header'; Text='Welcome screen' },
+    [pscustomobject]@{ Kind='item'; Key='showBanner'; Label='Welcome banner'; Scope='welcome'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeShowLain'; Label='Welcome: Lain card'; Scope='welcome'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeShowStats'; Label='Welcome: system stats'; Scope='welcome'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeShowClock'; Label='Welcome: clock'; Scope='welcome'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeShowDate'; Label='Welcome: date'; Scope='welcome'; Type='bool' },
+    [pscustomobject]@{ Kind='item'; Key='welcomeArtFile'; Label='Welcome: custom art'; Scope='welcome'; Type='text' },
     [pscustomobject]@{ Kind='header'; Text='Shell prompt' },
-    [pscustomobject]@{ Kind='item'; Key='showBanner'; Label='Welcome banner'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='showUser'; Label='Prompt: user'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='showBranch'; Label='Prompt: Git branch'; Scope='prompt'; Type='bool' },
     [pscustomobject]@{ Kind='item'; Key='showPath'; Label='Prompt: folder'; Scope='prompt'; Type='bool' },
@@ -119,6 +148,14 @@ function Get-LainDisplayValue {
         }
         'padding' { return [string]$t.padding }
         'showBanner' { return (Format-LainBool $s.showBanner) }
+        'welcomeShowLain' { return (Format-LainBool $s.welcomeShowLain) }
+        'welcomeShowStats' { return (Format-LainBool $s.welcomeShowStats) }
+        'welcomeShowClock' { return (Format-LainBool $s.welcomeShowClock) }
+        'welcomeShowDate' { return (Format-LainBool $s.welcomeShowDate) }
+        'welcomeArtFile' {
+            if($s.welcomeArtFile){ return ('Custom: ' + [IO.Path]::GetFileName([string]$s.welcomeArtFile)) }
+            return 'None'
+        }
         'showUser' { return (Format-LainBool $p.showUser) }
         'showBranch' { return (Format-LainBool $p.showBranch) }
         'showPath' { return (Format-LainBool $p.showPath) }
@@ -212,9 +249,13 @@ function Invoke-LainApplyChange {
         Update-LainTerminal $script:Root $script:Config $script:Theme
         Update-LainCard $script:Root
     } elseif($Scope -eq 'terminal'){
+        Update-LainPalette $script:Root $script:Config $script:Theme
         Update-LainTerminal $script:Root $script:Config $script:Theme
     } elseif($Scope -eq 'prompt'){
         Update-LainPalette $script:Root $script:Config $script:Theme
+    } elseif($Scope -eq 'welcome'){
+        Update-LainPalette $script:Root $script:Config $script:Theme
+        Update-LainCard $script:Root
     }
 }
 
@@ -315,7 +356,30 @@ function Adjust-LainItem {
         }
         'showBanner' {
             $s.showBanner = -not [bool]$s.showBanner
-            Invoke-LainApplyChange 'prompt'
+            Invoke-LainApplyChange 'welcome'
+        }
+        'welcomeShowLain' {
+            $s.welcomeShowLain = -not [bool]$s.welcomeShowLain
+            Invoke-LainApplyChange 'welcome'
+        }
+        'welcomeShowStats' {
+            $s.welcomeShowStats = -not [bool]$s.welcomeShowStats
+            Invoke-LainApplyChange 'welcome'
+        }
+        'welcomeShowClock' {
+            $s.welcomeShowClock = -not [bool]$s.welcomeShowClock
+            Invoke-LainApplyChange 'welcome'
+        }
+        'welcomeShowDate' {
+            $s.welcomeShowDate = -not [bool]$s.welcomeShowDate
+            Invoke-LainApplyChange 'welcome'
+        }
+        'welcomeArtFile' {
+            if($Direction -lt 0 -and $s.welcomeArtFile){
+                $s.welcomeArtFile = ''
+                Invoke-LainApplyChange 'welcome'
+                $script:Message = 'Custom welcome art cleared.'
+            }
         }
         'showUser' {
             $p.showUser = -not [bool]$p.showUser
@@ -385,6 +449,45 @@ function Invoke-LainWallpaperEdit {
     }
 }
 
+function Invoke-LainArtFileEdit {
+    $s = $script:Config.shell
+    $orig = $true
+    try {
+        $orig = [Console]::CursorVisible
+        [Console]::CursorVisible = $true
+    } catch {}
+    Write-Host ''
+    Write-Host ('  ' + [char]27 + '[1mCustom welcome art' + [char]27 + '[0m')
+    Write-Host '  Enter an ASCII/ANSI art or text file path (.txt, .ans, .figlet).'
+    Write-Host '  ANSI color codes are preserved. Leave empty to remove the custom art.'
+    if($s.welcomeArtFile){ Write-Host ('  Current: ' + $s.welcomeArtFile) }
+    $value = Read-Host '  Path'
+    try { [Console]::CursorVisible = $orig } catch {}
+    $value = ([string]$value).Trim().Trim('"')
+    if($value -eq ''){
+        if($s.welcomeArtFile){
+            $s.welcomeArtFile = ''
+            Invoke-LainApplyChange 'welcome'
+            $script:Message = 'Custom welcome art cleared.'
+        } else {
+            $script:Message = ''
+        }
+        return
+    }
+    $candidate = [Environment]::ExpandEnvironmentVariables($value)
+    if(![IO.Path]::IsPathRooted($candidate)){
+        $candidate = Join-Path (Get-Location).Path $candidate
+    }
+    if(Test-Path -LiteralPath $candidate){
+        $resolved = (Resolve-Path -LiteralPath $candidate).Path
+        $s.welcomeArtFile = $resolved
+        Invoke-LainApplyChange 'welcome'
+        $script:Message = 'Custom welcome art set.'
+    } else {
+        $script:Message = ('File not found: ' + $value)
+    }
+}
+
 $origCursor = $true
 try {
     try { $origCursor = [Console]::CursorVisible; [Console]::CursorVisible = $false } catch {}
@@ -416,12 +519,12 @@ try {
         if($k -eq 'LeftArrow' -or $k -eq 'RightArrow'){
             if($row.Key -eq 'reset'){ continue }
             $dir = if($k -eq 'RightArrow'){ 1 } else { -1 }
-            if($row.Key -eq 'wallpaperPath' -and $dir -gt 0){
-                Invoke-LainWallpaperEdit
+            if(($row.Key -eq 'wallpaperPath' -or $row.Key -eq 'welcomeArtFile') -and $dir -gt 0){
+                if($row.Key -eq 'wallpaperPath'){ Invoke-LainWallpaperEdit } else { Invoke-LainArtFileEdit }
                 continue
             }
             Adjust-LainItem $row $dir
-            if($row.Key -ne 'wallpaperPath'){ $script:Message = '' }
+            if($row.Key -ne 'wallpaperPath' -and $row.Key -ne 'welcomeArtFile'){ $script:Message = '' }
             continue
         }
         if($k -eq 'Enter'){
@@ -434,6 +537,10 @@ try {
             }
             if($row.Key -eq 'wallpaperPath'){
                 Invoke-LainWallpaperEdit
+                continue
+            }
+            if($row.Key -eq 'welcomeArtFile'){
+                Invoke-LainArtFileEdit
                 continue
             }
             if($row.Key -eq 'reset'){
