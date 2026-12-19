@@ -39,7 +39,6 @@ config.window_background_opacity = theme.opacity or 0.65
 config.window_padding = theme.padding
 config.default_cursor_style = theme.cursor_style or 'SteadyBlock'
 config.enable_scroll_bar = not theme.hide_scrollbar
-config.always_on_top = theme.always_on_top == true
 config.warn_about_missing_glyphs = false
 config.adjust_window_size_when_changing_font_size = false
 
