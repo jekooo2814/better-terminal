@@ -1,14 +1,49 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'core.ps1')
 
-$d = Join-Path $env:LOCALAPPDATA 'LainTerminal'
+$d = Join-Path $env:LOCALAPPDATA 'BetterTerminal'
+$legacyD = Join-Path $env:LOCALAPPDATA 'LainTerminal'
 $k = 'HKCU:\Software\Microsoft\Command Processor'
-$wt = Get-LainTerminalSettingsPath
+$wt = Get-BetterTerminalSettingsPath
 if(!$wt){ throw 'Open Windows Terminal once before installing.' }
 
-$isUpdate = Test-Path -LiteralPath (Join-Path $d 'shell.ps1')
+# Migrate older LainTerminal installs to BetterTerminal without losing config or backups.
+$migratedFromLegacy = $false
+if((Test-Path -LiteralPath $legacyD) -and !(Test-Path -LiteralPath (Join-Path $d 'shell.ps1'))){
+    New-Item -ItemType Directory -Path $d -Force | Out-Null
+    $robo = Get-Command robocopy.exe -ErrorAction SilentlyContinue
+    if($robo){
+        & $robo.Source $legacyD $d /E /COPY:DAT /R:0 /W:0 /NFL /NDL /NJH /NJS /NP | Out-Null
+    } else {
+        Copy-Item -Path (Join-Path $legacyD '*') -Destination $d -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    $migratedFromLegacy = $true
+}
+if(Test-Path -LiteralPath $legacyD){
+    try {
+        Remove-Item -LiteralPath $legacyD -Recurse -Force -ErrorAction Stop
+        $runOnceKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+        if(Test-Path $runOnceKey){ Remove-ItemProperty -Path $runOnceKey -Name 'BetterTerminalCleanup' -ErrorAction SilentlyContinue }
+        if($migratedFromLegacy){ Write-Host 'Migrated LainTerminal folder to BetterTerminal.' }
+    } catch {
+        $runOnceKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+        if(!(Test-Path $runOnceKey)){ New-Item -Path $runOnceKey -Force | Out-Null }
+        $cleanup = 'powershell.exe -NoProfile -WindowStyle Hidden -Command "Remove-Item -LiteralPath ''' + $legacyD + ''' -Recurse -Force -ErrorAction SilentlyContinue"'
+        New-ItemProperty -Path $runOnceKey -Name 'BetterTerminalCleanup' -Value $cleanup -PropertyType String -Force | Out-Null
+        if($migratedFromLegacy){ Write-Host 'Migrated LainTerminal to BetterTerminal. Locked files in the old folder will be removed at next sign-in.' }
+    }
+}
+
+$isUpdate = (Test-Path -LiteralPath (Join-Path $d 'shell.ps1')) -or $migratedFromLegacy
 if((Test-Path -LiteralPath $d) -and !$isUpdate){
-    throw 'The LainTerminal folder already exists with files from another program. Move it away before installing.'
+    throw 'The BetterTerminal folder already exists with files from another program. Move it away before installing.'
+}
+$configFile = Join-Path $d 'config.json'
+if(Test-Path -LiteralPath $configFile){
+    $cfgText = [IO.File]::ReadAllText($configFile)
+    if($cfgText -match 'LainTerminal'){
+        [IO.File]::WriteAllText($configFile, $cfgText.Replace('LainTerminal', 'BetterTerminal'), (New-Object System.Text.UTF8Encoding($false)))
+    }
 }
 
 $auto = ''
@@ -17,8 +52,10 @@ try {
     if($autoProp -and $autoProp.AutoRun){ $auto = [string]$autoProp.AutoRun }
 } catch {}
 $oldAuto = '"' + $d + '\inicio.cmd"'
+$legacyAutoStartup = '"' + $legacyD + '\startup.cmd"'
+$legacyAutoLegacy = '"' + $legacyD + '\inicio.cmd"'
 $newAuto = '"' + $d + '\startup.cmd"'
-if($auto -and $auto -ne $oldAuto -and $auto -ne $newAuto){
+if($auto -and $auto -ne $oldAuto -and $auto -ne $newAuto -and $auto -ne $legacyAutoStartup -and $auto -ne $legacyAutoLegacy){
     throw 'Command Prompt already has its own AutoRun value. It was left unchanged.'
 }
 
@@ -42,14 +79,24 @@ foreach($dir in 'WindowsPowerShell','PowerShell'){
         $enc = $reader.CurrentEncoding
         $reader.Close()
     }
-    if($content -notmatch 'LainTerminal[\\/]shell\.ps1'){
+    $nl = [Environment]::NewLine
+    $line = 'if ($Host.Name -eq "ConsoleHost") { . "$env:LOCALAPPDATA\BetterTerminal\shell.ps1" }'
+    $changed = $false
+    if($content -match 'LainTerminal[\\/]shell\.ps1'){
+        $content = $content -replace 'LainTerminal([\\/]shell\.ps1)', 'BetterTerminal$1'
+        $changed = $true
+    }
+    if($content -notmatch 'BetterTerminal[\\/]shell\.ps1'){
+        if($content.Length -gt 0 -and !$content.EndsWith("`n")){ $content = $content + $nl }
+        $content = $content + $line + $nl
+        $changed = $true
+    }
+    if($changed){
         $backupPath = Join-Path $d "backup\$dir.ps1"
         if((Test-Path -LiteralPath $path) -and !(Test-Path -LiteralPath $backupPath)){
             Copy-Item -LiteralPath $path -Destination $backupPath
         }
-        $nl = [Environment]::NewLine
-        $line = 'if ($Host.Name -eq "ConsoleHost") { . "$env:LOCALAPPDATA\LainTerminal\shell.ps1" }'
-        [IO.File]::WriteAllText($path, ($content + $nl + $line + $nl), $enc)
+        [IO.File]::WriteAllText($path, $content, $enc)
     }
 }
 
@@ -59,11 +106,10 @@ New-ItemProperty -Path $k -Name AutoRun -Value $newAuto -Force | Out-Null
 # WezTerm compatibility config.
 $wezDir = Join-Path $env:USERPROFILE '.config\wezterm'
 $wezConfig = Join-Path $wezDir 'wezterm.lua'
-$wezMarker = 'Better Terminal (Lain Terminal) theme for WezTerm'
 $wezInstalled = $false
 if(Test-Path -LiteralPath $wezConfig){
     $existingWez = [IO.File]::ReadAllText($wezConfig)
-    if($existingWez -match 'Better Terminal \(Lain Terminal\) theme for WezTerm'){
+    if($existingWez -match 'Better Terminal( \(Lain Terminal\))? theme for WezTerm'){
         Copy-Item -LiteralPath (Join-Path $d 'wezterm.lua') -Destination $wezConfig -Force
         $wezInstalled = $true
     } else {

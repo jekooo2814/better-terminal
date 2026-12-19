@@ -2,7 +2,7 @@ local e = string.char(27) .. "["
 local arrow = ""
 local cap = ""
 local branchIcon = ""
-local root = (os.getenv("LOCALAPPDATA") or ".") .. "\\LainTerminal\\"
+local root = (os.getenv("LOCALAPPDATA") or ".") .. "\\BetterTerminal\\"
 local palettePath = root .. "palette.lua"
 
 local function fallbackPalette()

@@ -21,7 +21,7 @@ function localAppData() {
 }
 
 function installRoot() {
-  return path.join(localAppData(), 'LainTerminal');
+  return path.join(localAppData(), 'BetterTerminal');
 }
 
 function installedScriptOrNull(name) {
@@ -74,7 +74,7 @@ Usage:
   npx better-terminal --version       Show version
 
 The installer sets up Windows Terminal, PowerShell, Command Prompt (Clink) and WezTerm.
-Config and backups live in %LOCALAPPDATA%\\LainTerminal.
+Config and backups live in %LOCALAPPDATA%\\BetterTerminal.
 `);
 }
 

@@ -103,7 +103,7 @@ function Read-HubPath {
 }
 
 function Show-HubDoctor {
-    $wt = Get-LainTerminalSettingsPath
+    $wt = Get-BetterTerminalSettingsPath
     $wezConfig = Join-Path $env:USERPROFILE '.config\wezterm\wezterm.lua'
     $wezTheme = Join-Path $Root 'wezterm-theme.lua'
     $rows = @(

@@ -1,5 +1,5 @@
 if(!$global:LainShown -and ![Console]::IsOutputRedirected){
-    $root = Join-Path $env:LOCALAPPDATA 'LainTerminal'
+    $root = Join-Path $env:LOCALAPPDATA 'BetterTerminal'
     $show = $true
     $LainOptions = $null
     $palettePath = Join-Path $root 'palette.ps1'

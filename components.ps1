@@ -1,6 +1,6 @@
 param([string]$Root = '', [string]$Zip)
 $ErrorActionPreference = 'Stop'
-if(!$Root){ $Root = Join-Path $env:LOCALAPPDATA 'LainTerminal' }
+if(!$Root){ $Root = Join-Path $env:LOCALAPPDATA 'BetterTerminal' }
 New-Item -ItemType Directory -Path $Root -Force | Out-Null
 
 # Clink for Command Prompt.

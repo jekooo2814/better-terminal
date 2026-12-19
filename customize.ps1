@@ -197,7 +197,7 @@ function Show-LainMenu {
     $fg = ConvertTo-LainRgbString $theme.scheme.foreground
 
     Write-Host ''
-    Write-Host ('  ' + $e + '[1mLain Terminal' + $e + '[0m  ' + $e + '[2mPersonalize' + $e + '[0m')
+    Write-Host ('  ' + $e + '[1mBetter Terminal' + $e + '[0m  ' + $e + '[2mPersonalize' + $e + '[0m')
     Write-Host ('  ' + $e + '[2mUp/Down select  Left/Right change  Enter edit  Esc save and close' + $e + '[0m')
     Write-Host ''
 
@@ -268,11 +268,11 @@ function Invoke-LainApplyChange {
     $script:Theme = Get-ActiveTheme
     if($Scope -eq 'theme' -or $Scope -eq 'font'){
         Update-LainPalette $script:Root $script:Config $script:Theme
-        Update-LainTerminal $script:Root $script:Config $script:Theme
+        Update-BetterTerminal $script:Root $script:Config $script:Theme
         Update-LainCard $script:Root
     } elseif($Scope -eq 'terminal'){
         Update-LainPalette $script:Root $script:Config $script:Theme
-        Update-LainTerminal $script:Root $script:Config $script:Theme
+        Update-BetterTerminal $script:Root $script:Config $script:Theme
     } elseif($Scope -eq 'prompt'){
         Update-LainPalette $script:Root $script:Config $script:Theme
     } elseif($Scope -eq 'welcome'){
@@ -567,5 +567,5 @@ try {
 }
 
 Write-Host ''
-Write-Host '  Lain Terminal settings saved.'
+Write-Host '  Better Terminal settings saved.'
 Write-Host '  Terminal changes apply live in Windows Terminal. Press Ctrl+Alt+F to show or hide the frame and tabs.'

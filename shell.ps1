@@ -3,16 +3,16 @@ function global:gd { git diff @args }
 function global:gb { git branch @args }
 function global:glog { git log --graph --oneline --decorate -15 @args }
 function global:cwd { $PWD.Path }
-function global:gitHelp { Get-Content "$env:LOCALAPPDATA\LainTerminal\help.txt" }
-function global:ttheme { & "$env:LOCALAPPDATA\LainTerminal\theme.ps1" @args }
-function global:tcustomice { & "$env:LOCALAPPDATA\LainTerminal\customize.ps1" @args }
-function global:tcustomize { & "$env:LOCALAPPDATA\LainTerminal\customize.ps1" @args }
-function global:better-terminal { & "$env:LOCALAPPDATA\LainTerminal\better-terminal.ps1" @args }
+function global:gitHelp { Get-Content "$env:LOCALAPPDATA\BetterTerminal\help.txt" }
+function global:ttheme { & "$env:LOCALAPPDATA\BetterTerminal\theme.ps1" @args }
+function global:tcustomice { & "$env:LOCALAPPDATA\BetterTerminal\customize.ps1" @args }
+function global:tcustomize { & "$env:LOCALAPPDATA\BetterTerminal\customize.ps1" @args }
+function global:better-terminal { & "$env:LOCALAPPDATA\BetterTerminal\better-terminal.ps1" @args }
 
 function global:prompt {
     $ok = $?
     $previous = $global:LASTEXITCODE
-    $root = Join-Path $env:LOCALAPPDATA 'LainTerminal'
+    $root = Join-Path $env:LOCALAPPDATA 'BetterTerminal'
     if(Test-Path (Join-Path $root 'palette.ps1')){
         . (Join-Path $root 'palette.ps1')
     }
@@ -128,7 +128,7 @@ function global:prompt {
 }
 
 # Oh My Posh prompt engine (falls back to the built-in prompt when unavailable or disabled).
-$ompRoot = Join-Path $env:LOCALAPPDATA 'LainTerminal'
+$ompRoot = Join-Path $env:LOCALAPPDATA 'BetterTerminal'
 $ompActive = $false
 $paletteFile = Join-Path $ompRoot 'palette.ps1'
 if(Test-Path -LiteralPath $paletteFile){

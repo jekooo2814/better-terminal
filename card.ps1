@@ -1,6 +1,6 @@
 param([string]$Root = '')
 $ErrorActionPreference = 'Stop'
-if(!$Root){ $Root = Join-Path $env:LOCALAPPDATA 'LainTerminal' }
+if(!$Root){ $Root = Join-Path $env:LOCALAPPDATA 'BetterTerminal' }
 
 $palettePath = Join-Path $Root 'palette.ps1'
 if(!(Test-Path -LiteralPath $palettePath)){

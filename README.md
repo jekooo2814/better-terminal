@@ -1,6 +1,6 @@
-﻿# Better Terminal
+# Better Terminal
 
-A theme and personalization pack for **Windows Terminal** and **WezTerm**, with Monocraft and Wired Pixel fonts, a Lain pixel-art welcome card, welcome widgets (clock, date, system stats and custom ASCII/ANSI art), Powerline prompts for PowerShell and Command Prompt, Git shortcuts, a theme picker and a full personalization menu. It applies to the current user. The install folder keeps the legacy name `%LOCALAPPDATA%\LainTerminal` for compatibility.
+A theme and personalization pack for **Windows Terminal** and **WezTerm**, with Monocraft and Wired Pixel fonts, a Lain pixel-art welcome card, welcome media (ASCII/ANSI, URLs, images, custom system stats), Powerline prompts for PowerShell and Command Prompt, Oh My Posh time/date prompt, Git shortcuts, a theme picker and a full personalization menu. It applies to the current user. Older installs in `%LOCALAPPDATA%\LainTerminal` are migrated automatically to `%LOCALAPPDATA%\BetterTerminal`.
 
 ## Install with npx (easiest)
 
@@ -25,7 +25,7 @@ npx better-terminal doctor           # show install and config locations
 
 The same commands work from a local checkout with `npm pack` or `npm link`. While the npm package is not yet published, use the manual install below.
 
-Close and reopen Windows Terminal and WezTerm after installing. The npm installer sets up Windows Terminal, PowerShell, Command Prompt (Clink), WezTerm and the bundled fonts; it still needs internet access for the first Monocraft, Clink and wallpaper downloads. It creates `%LOCALAPPDATA%\LainTerminal`, keeping your `config.json`, `themes.user.json` and backups on updates.
+Close and reopen Windows Terminal and WezTerm after installing. The npm installer sets up Windows Terminal, PowerShell, Command Prompt (Clink), WezTerm and the bundled fonts; it still needs internet access for the first Monocraft, Clink and wallpaper downloads. It creates `%LOCALAPPDATA%\BetterTerminal`, keeping your `config.json`, `themes.user.json` and backups on updates.
 
 ## Install from the repo (manual)
 
@@ -39,7 +39,7 @@ cd better-terminal
 
 Close and reopen Windows Terminal. If the font takes a while to appear, sign out of Windows and sign back in. Run the installer with Windows PowerShell 5.1 on Windows x64. It downloads Clink for Command Prompt and verifies its SHA-256. The initial window is 105 columns by 38 rows. PowerShell must allow local profiles and `settings.json` must be valid JSON without comments. WezTerm is optional and can be installed with `winget install wez.wezterm`.
 
-Running `.\install.ps1` again updates an existing installation. It keeps `config.json`, `themes.user.json` and the original backups in `%LOCALAPPDATA%\LainTerminal\backup`.
+Running `.\install.ps1` again updates an existing installation. It keeps `config.json`, `themes.user.json` and the original backups in `%LOCALAPPDATA%\BetterTerminal\backup`.
 
 ## Control center selector
 
@@ -59,9 +59,9 @@ ttheme -List       # list themes and mark the current one
 ttheme Sakura      # switch directly by name
 ```
 
-Included themes: **Lain Glass** (default), **Sakura**, **Mint**, **Amber**, **Ocean**, **Crimson**, **Mono** and **Paper**. The picker changes the Windows Terminal color scheme, window frame, tab colors, prompt colors, welcome card colors, Lain portrait color and the generated WezTerm theme in `%LOCALAPPDATA%\LainTerminal\wezterm-theme.lua`. Windows Terminal reloads its settings automatically, and both shells pick up the new prompt palette on the next prompt. WezTerm reads the new theme when it reloads its config or opens a new window.
+Included themes: **Lain Glass** (default), **Sakura**, **Mint**, **Amber**, **Ocean**, **Crimson**, **Mono** and **Paper**. The picker changes the Windows Terminal color scheme, window frame, tab colors, prompt colors, welcome card colors, Lain portrait color and the generated WezTerm theme in `%LOCALAPPDATA%\BetterTerminal\wezterm-theme.lua`. Windows Terminal reloads its settings automatically, and both shells pick up the new prompt palette on the next prompt. WezTerm reads the new theme when it reloads its config or opens a new window.
 
-You can add your own themes. Create `%LOCALAPPDATA%\LainTerminal\themes.user.json` with the same structure as `themes.json`:
+You can add your own themes. Create `%LOCALAPPDATA%\BetterTerminal\themes.user.json` with the same structure as `themes.json`:
 
 ```json
 {
@@ -88,7 +88,7 @@ tcustomice -Show    # print the active config
 tcustomice -Reset   # restore every option to defaults
 ```
 
-Use Up/Down to select, Left/Right to change, Enter to edit or toggle, and Esc to save and close. Everything is saved in `%LOCALAPPDATA%\LainTerminal\config.json` and mirrored into both Windows Terminal and WezTerm when supported. The menu includes:
+Use Up/Down to select, Left/Right to change, Enter to edit or toggle, and Esc to save and close. Everything is saved in `%LOCALAPPDATA%\BetterTerminal\config.json` and mirrored into both Windows Terminal and WezTerm when supported. The menu includes:
 
 - **Appearance**: theme, font family, font size, cursor shape and padding presets.
 - **Window**: launch mode (`Window`, `Focus (no tabs)`, `Maximized`, `Maximized focus`, `Fullscreen`), tab visibility, window opacity, wallpaper on/off, wallpaper image/GIF/video via the Explorer picker, wallpaper opacity, acrylic transparency, scrollbar visibility, initial window size, always on top, animations, copy on select and focus follows mouse.
@@ -96,11 +96,11 @@ Use Up/Down to select, Left/Right to change, Enter to edit or toggle, and Esc to
 - **Shell prompt**: Oh My Posh engine on/off, username segment, Git branch segment, folder segment, folder style (folder name or full path), time/date segment, time/date format and status segment.
 - **Maintenance**: reset all settings to defaults.
 
-Settings live in `%LOCALAPPDATA%\LainTerminal\config.json` and are separate from the repository. You can edit that file directly if you prefer.
+Settings live in `%LOCALAPPDATA%\BetterTerminal\config.json` and are separate from the repository. You can edit that file directly if you prefer.
 
 ### Oh My Posh prompt
 
-Oh My Posh is installed automatically by the installer as a pinned portable build in `%LOCALAPPDATA%\Programs\oh-my-posh\bin\oh-my-posh.exe` (faster than the MSIX alias), with the official installer/winget as fallback. The active theme is converted into `%LOCALAPPDATA%\LainTerminal\omp.json`, including user, Git branch, folder/path, **time & date** and status segments. PowerShell loads it through `shell.ps1`; Command Prompt loads it through Clink and `startup.cmd`.
+Oh My Posh is installed automatically by the installer as a pinned portable build in `%LOCALAPPDATA%\Programs\oh-my-posh\bin\oh-my-posh.exe` (faster than the MSIX alias), with the official installer/winget as fallback. The active theme is converted into `%LOCALAPPDATA%\BetterTerminal\omp.json`, including user, Git branch, folder/path, **time & date** and status segments. PowerShell loads it through `shell.ps1`; Command Prompt loads it through Clink and `startup.cmd`.
 
 Time and date live in the Oh My Posh prompt, not in the welcome screen. Toggle them with **Prompt: time & date** and change the Go date layout with **Time/date format** in `tcustomice` (default `Mon 02 Jan 15:04` displays something like `Sat 19 Dec 16:39`). Theme changes regenerate `omp.json` and keep colors in sync. Set **Prompt engine: Oh My Posh** to Off to fall back to the built-in prompt. Reopen PowerShell/CMD after switching the prompt engine.
 
@@ -114,7 +114,7 @@ The welcome screen appears at the start of a new PowerShell or Command Prompt se
 
 - **Lain card**: pixel-art portrait with username, OS, build, shell, Git, font, CPU, threads and RAM.
 - **System stats**: if the Lain card is off, stats are shown as a standalone block.
-- **Custom welcome media**: any of the following, shown at the top of the welcome screen and cached as ANSI/text in `%LOCALAPPDATA%\LainTerminal\welcome.ans`:
+- **Custom welcome media**: any of the following, shown at the top of the welcome screen and cached as ANSI/text in `%LOCALAPPDATA%\BetterTerminal\welcome.ans`:
   - Paste ASCII/ANSI text directly from your clipboard (**Welcome media → Paste from clipboard**).
   - Type or paste multiline ASCII/ANSI (**Welcome media → Multiline**, finish with `::END::`).
   - Pick a `.txt`, `.ans` or image file with the Explorer dialog (**Welcome media → File**). PNG, JPG, GIF and BMP images are converted to truecolor ANSI half-block art that works in Windows Terminal and WezTerm.
@@ -152,12 +152,12 @@ The installer configures WezTerm automatically when no existing config is presen
 %USERPROFILE%\.config\wezterm\wezterm.lua
 ```
 
-The template in the repo is `wezterm.lua`; it loads the generated theme from `%LOCALAPPDATA%\LainTerminal\wezterm-theme.lua`, so `ttheme`, theme colors, font family, font size, opacity, wallpaper, window size, padding, cursor style, scrollbar visibility, tabs/focus behavior and window movement stay synchronized. PowerShell uses the same `shell.ps1` prompt, and CMD uses the same `startup.cmd` + Clink setup through the Windows `AutoRun`.
+The template in the repo is `wezterm.lua`; it loads the generated theme from `%LOCALAPPDATA%\BetterTerminal\wezterm-theme.lua`, so `ttheme`, theme colors, font family, font size, opacity, wallpaper, window size, padding, cursor style, scrollbar visibility, tabs/focus behavior and window movement stay synchronized. PowerShell uses the same `shell.ps1` prompt, and CMD uses the same `startup.cmd` + Clink setup through the Windows `AutoRun`.
 
-If you already have a custom WezTerm config, the installer keeps it, saves a backup at `%LOCALAPPDATA%\LainTerminal\backup\wezterm.lua`, and does not overwrite it. You can try Better Terminal with:
+If you already have a custom WezTerm config, the installer keeps it, saves a backup at `%LOCALAPPDATA%\BetterTerminal\backup\wezterm.lua`, and does not overwrite it. You can try Better Terminal with:
 
 ```powershell
-wezterm --config-file "$env:LOCALAPPDATA\LainTerminal\wezterm.lua"
+wezterm --config-file "$env:LOCALAPPDATA\BetterTerminal\wezterm.lua"
 ```
 
 In WezTerm, tabs use **Ctrl + Shift + T** and **Ctrl + Tab** / **Ctrl + Shift + Tab**; move the window with **Alt + Space** or your OS snap shortcuts. When focus mode is on, WezTerm launches decoration-free with the tab bar hidden; change **Launch mode** in `tcustomice` to get the title bar and tabs back.
@@ -178,7 +178,7 @@ In WezTerm, tabs use **Ctrl + Shift + T** and **Ctrl + Tab** / **Ctrl + Shift + 
 | `tcustomice` | Personalization menu (`tcustomize` also works) |
 | `better-terminal` | Control center selector menu |
 
-Both shells show the Git branch in repositories. The Oh My Posh prompt shows the time/date segment and the status segment switches to `$!` with the failure color when the last command fails. The welcome card appears next to Lain on windows of at least 74 columns and 23 rows. To refresh static card and stats data after changing hardware or Windows version, run `& "$env:LOCALAPPDATA\LainTerminal\card.ps1"`. Card data is stored outside the repository. Git shortcuts accept Git arguments.
+Both shells show the Git branch in repositories. The Oh My Posh prompt shows the time/date segment and the status segment switches to `$!` with the failure color when the last command fails. The welcome card appears next to Lain on windows of at least 74 columns and 23 rows. To refresh static card and stats data after changing hardware or Windows version, run `& "$env:LOCALAPPDATA\BetterTerminal\card.ps1"`. Card data is stored outside the repository. Git shortcuts accept Git arguments.
 
 ## Wallpaper
 
@@ -188,7 +188,7 @@ Choose any custom background with **better-terminal** → **Background image / G
 
 ## Roll back
 
-Backups of the original `settings.json`, PowerShell profiles and any existing WezTerm config are stored in `%LOCALAPPDATA%\LainTerminal\backup`. Compare the copies before restoring if you have made later edits. Remove the line that loads `LainTerminal\shell.ps1` from each PowerShell profile and delete the `AutoRun` value under `HKCU\Software\Microsoft\Command Processor` only if it points to `LainTerminal\startup.cmd` (or the legacy `inicio.cmd`). Restore `settings.json` into the Windows Terminal settings folder, remove `%USERPROFILE%\.config\wezterm\wezterm.lua` if it is the Better Terminal config, and delete `%LOCALAPPDATA%\LainTerminal`. Fonts can stay installed; the portable Oh My Posh binary lives in `%LOCALAPPDATA%\Programs\oh-my-posh`.
+Backups of the original `settings.json`, PowerShell profiles and any existing WezTerm config are stored in `%LOCALAPPDATA%\BetterTerminal\backup`. Compare the copies before restoring if you have made later edits. Remove the line that loads `BetterTerminal\shell.ps1` from each PowerShell profile and delete the `AutoRun` value under `HKCU\Software\Microsoft\Command Processor` only if it points to `BetterTerminal\startup.cmd` (or the legacy `inicio.cmd`). Restore `settings.json` into the Windows Terminal settings folder, remove `%USERPROFILE%\.config\wezterm\wezterm.lua` if it is the Better Terminal config, and delete `%LOCALAPPDATA%\BetterTerminal`. Fonts can stay installed; the portable Oh My Posh binary lives in `%LOCALAPPDATA%\Programs\oh-my-posh`.
 
 ## Fonts
 
